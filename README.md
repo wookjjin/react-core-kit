@@ -58,6 +58,7 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 - 검증 항목(`verify` Job): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
 - 배포 항목(`deploy-storybook` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `packages/core/storybook-static`을 GitHub Pages(`https://wookjjin.github.io/react-core-kit/`)로 자동 배포
   - 최초 1회 저장소 설정 필요: **Settings → Pages → Build and deployment → Source: GitHub Actions**
+- 컨테이너 배포(`publish-docker` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `ghcr.io/wookjjin/react-core-kit`에 `:sha-<commit>`, `:main`, `:latest` 태그로 Docker 이미지를 빌드·푸시(`type=gha` 레이어 캐시 적용)
 - 참고: `pnpm design:detect`는 로컬 전용 `.agents/` 디렉터리 바이너리를 사용하므로 `AGENTS.md` 규칙에 따라 PR 전 로컬에서 실행합니다.
 
 ## Docker 실행 (Core Console Standalone)
@@ -66,6 +67,13 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 
 ```bash
 docker build -t core-console .
-docker run --rm -p 3000:3000 core-console
-curl http://localhost:3000/api/health
+docker run --rm -p 3001:3000 core-console
+curl http://localhost:3001/api/health
+```
+
+GHCR에 푸시된 이미지를 직접 받아 실행할 수도 있습니다:
+
+```bash
+docker pull ghcr.io/wookjjin/react-core-kit:latest
+docker run --rm -p 3001:3000 ghcr.io/wookjjin/react-core-kit:latest
 ```
