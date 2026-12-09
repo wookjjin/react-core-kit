@@ -135,6 +135,9 @@ importers:
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       react:
         specifier: ^19.1.0
         version: 19.3.1

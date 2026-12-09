@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '@repo/core/tokens.css';
+import '@repo/core/styles.css';
 import '@/shared/styles/theme.css';
 import { AppNav, AppToaster } from '@/shared/ui';
 import styles from './layout.module.css';

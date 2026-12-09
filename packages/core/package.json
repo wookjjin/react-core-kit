@@ -161,6 +161,7 @@
       "types": "./dist/tooltip/index.d.mts",
       "default": "./dist/tooltip/index.mjs"
     },
+    "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
@@ -195,6 +196,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "jsdom": "^31.0.1",
+    "lightningcss": "^1.33.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "storybook": "^11.0.3",

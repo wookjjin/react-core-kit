@@ -19,6 +19,10 @@ const config: StorybookConfig = {
 
     return {
       ...viteConfig,
+      css: {
+        ...viteConfig.css,
+        transformer: 'lightningcss',
+      },
       resolve: {
         ...viteConfig.resolve,
         alias: [
