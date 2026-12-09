@@ -1,0 +1,59 @@
+# react-core-kit (`@repo/headless` · `@repo/core` · `@repo/project`)
+
+Headless UI 엔진과 순수 HTTP 클라이언트를 최하위 코어(`@repo/headless`)로 분리하고, 기본 디자인 시스템(`@repo/core`)과 Next.js App Router 기반 **Core Console**(`@repo/project`)이 독립적으로 조합되는 3계층 모노레포입니다.
+
+## 패키지 구조
+
+- `packages/headless` (`@repo/headless`): 스타일 0 · 도메인 0 · 프레임워크 무의존 코어
+  - `./http`: 순수 TypeScript `HttpClient` / `HttpError` (Server & Client 공용)
+  - `./ui`: 통합 진입점 (`./ui/shared`, `./ui/dialog`, `./ui/popover`, `./ui/select`, `./ui/table` 등 컴포넌트 단위 subpath export 제공)
+  - 공통 UI 컴포넌트 작성 규칙은 [packages/headless/CONVENTIONS.md](./packages/headless/CONVENTIONS.md) 참고
+- `packages/core` (`@repo/core`): CSS Variables(`--core-*`) + CSS Modules 기반의 제로 런타임 기본 디자인 시스템 (`@repo/headless`만 의존, `./ui/badge`, `./ui/dialog`, `./ui/popover`, `./ui/select`, `./ui/table` subpath export 제공)
+- `packages/config-typescript`, `packages/config-eslint`: 공통 TS 설정 및 `eslint-plugin-boundaries` 경계 강제 규칙
+- `apps/project` (`@repo/project`): Next.js 16 App Router (Core Console) 비즈니스 애플리케이션
+  - `src/app/`: 얇은 라우팅 껍데기 (각 `features/<slice>`의 `index.ts`만 import)
+  - `src/shared/`: `request/server.ts`(`server-only`), `request/client.ts`, 프로젝트 전용 디자인 시스템(`shared/ui`), 토큰 오버라이드(`shared/styles/theme.css`), 범용 유틸(`shared/lib`)
+  - `src/features/*`: Strict Vertical Slice (슬라이스 간 참조 100% 금지, 폴더 삭제 시 완전 제거)
+
+## Vertical Slice 레이어 규칙
+
+1. **기본 패턴 (RSC 진입 + Client View)**
+   - `page/*.tsx` (RSC): `service` + `shared/request/server`로 초기/보안 조회 후 `components/*`에 전달
+   - `components/*` (`'use client'`): `hooks` + `@repo/core/ui` / `@/shared/ui` 조합
+   - `hooks/*` (`'use client'`): `service` + `shared/request/client` 조합
+   - `service/*` (순수 TS): `api` + `model` 조합 (DTO 변환, 검증, 도메인 규칙)
+   - `api/*` (순수 TS): `HttpClientInterface`를 주입받는 순수 팩토리
+2. **예외 패턴 (인터랙션이 무거운 화면)**
+   - `page/*.client.tsx` (`'use client'`): `hooks`만 참조해 클라이언트 5단계 단방향 흐름 유지
+
+## 주요 명령어
+
+```bash
+pnpm dev             # 개발 서버 실행 모드 선택 (로컬 앱 / 스토리북 / 동시 실행)
+pnpm dev:app         # Next.js 로컬 앱만 실행 (:3000)
+pnpm dev:storybook   # @repo/core Storybook 카탈로그만 실행 (:6006)
+pnpm dev:all         # Next.js 로컬 앱 + Storybook 동시 실행 (:3000 & :6006)
+pnpm storybook       # @repo/core Storybook 카탈로그 실행 (:6006)
+pnpm build-storybook # Storybook 정적 빌드 검증
+pnpm test:storybook  # Portable Stories 인터랙션 테스트 실행
+pnpm lint            # ESLint + 경계 규칙(eslint-plugin-boundaries) 검증
+pnpm typecheck       # 전체 패키지 TypeScript 타입 검사
+pnpm test            # Vitest 단위/컴포넌트 테스트 실행
+pnpm build           # 프로덕션 빌드 검증
+pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트 스캔
+```
+
+## 디자인 시스템 & 스킬 워크플로우
+
+- **단일 진실 공급원**: [DESIGN.md](./DESIGN.md) (모든 워크스페이스 UI 작업의 최우선 참조 문서)
+- **Headless (`packages/headless`)**: [CONVENTIONS.md](./packages/headless/CONVENTIONS.md) + `ui-ux-pro-max`(`--domain ux`, `react-performance`) + `impeccable`(`audit`/`harden` 상태 관점) — `design-taste-frontend`(`taste-skill`) 및 스타일 도메인 제외
+- **공유 UI (`packages/core`)**: `impeccable` 안티패턴·접근성·포커스 링·브레이크포인트 규칙 적용 (`design-taste-frontend` 제외)
+- **앱 화면 (`apps/project`)**: 업무용 콘솔(`Operate` 모드: `impeccable` + `ui-publishing`) / 랜딩·쇼케이스(`Persuade` 모드: `design-taste-frontend` + `impeccable`) 분리 적용
+- **CI/PR 품질 게이트**: `pnpm design:detect` + `impeccable` `/critique` + 데스크톱(`1280×800`)·모바일(`390×844`) 렌더링 점검
+
+## GitHub Actions CI
+
+- 워크플로우: [.github/workflows/ci.yml](./.github/workflows/ci.yml) (`main` 브랜치 push / PR 대상)
+- 실행 환경: `.nvmrc`(`26.14.0`) + `pnpm` 캐시 + `.turbo` 캐시
+- 검증 항목: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
+- 참고: `pnpm design:detect`는 로컬 전용 `.agents/` 디렉터리 바이너리를 사용하므로 `AGENTS.md` 규칙에 따라 PR 전 로컬에서 실행합니다.

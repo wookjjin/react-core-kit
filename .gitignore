@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+.next
+.next-dev
+.turbo
+dist
+storybook-static
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.DS_Store
+.agents
