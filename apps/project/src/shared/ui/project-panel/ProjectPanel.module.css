@@ -1,0 +1,52 @@
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--project-panel-border);
+  border-radius: var(--core-radius-lg);
+  background-color: var(--project-panel-bg);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 16px;
+}
+
+.headerBleed {
+  border-bottom: 1px solid var(--core-border-subtle);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--core-text-strong);
+}
+
+.description {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--core-text-muted);
+}
+
+.body {
+  padding: 0 20px 20px;
+}
+
+.bodyBleed {
+  padding: 0;
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 16px 16px 12px;
+  }
+
+  .body {
+    padding: 0 16px 16px;
+  }
+}

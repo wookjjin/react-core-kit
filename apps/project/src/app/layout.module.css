@@ -1,0 +1,41 @@
+.skipLink {
+  position: fixed;
+  left: -9999px;
+  top: 8px;
+  z-index: 90;
+  padding: 8px 14px;
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-primary);
+  color: var(--core-primary-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skipLink:focus-visible {
+  left: 8px;
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.header {
+  border-bottom: 1px solid var(--core-border);
+  background-color: var(--core-surface);
+}
+
+.main {
+  max-width: 1040px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+
+.main:focus {
+  outline: none;
+}
+
+@media (max-width: 480px) {
+  .main {
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+}

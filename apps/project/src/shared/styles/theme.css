@@ -1,0 +1,24 @@
+:root {
+  /* @repo/project 디자인 시스템 토큰 (시맨틱 --core-* 토큰에서 파생) */
+  --project-accent: var(--core-primary);
+  --project-accent-soft: var(--core-primary-soft);
+  --project-panel-bg: var(--core-surface);
+  --project-panel-border: var(--core-border);
+  --project-pill-bg: var(--core-surface-hover);
+  --project-pill-active-bg: var(--core-primary);
+  --project-pill-active-text: var(--core-primary-foreground);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--core-canvas);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  -webkit-font-smoothing: antialiased;
+}

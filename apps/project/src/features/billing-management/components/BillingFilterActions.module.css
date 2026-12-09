@@ -1,0 +1,44 @@
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dateWrap {
+  min-width: 210px;
+}
+
+.dividerWrap {
+  display: inline-flex;
+  align-items: stretch;
+  height: 20px;
+}
+
+.searchWrap {
+  width: 200px;
+}
+
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--core-border-subtle);
+}
+
+@media (max-width: 640px) {
+  .dateWrap,
+  .searchWrap {
+    width: 100%;
+  }
+
+  .dividerWrap {
+    display: none;
+  }
+
+  .activeFilters {
+    padding-inline: 16px;
+  }
+}

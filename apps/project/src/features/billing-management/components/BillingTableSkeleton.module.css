@@ -1,0 +1,28 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.headerRow,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.headerRow {
+  height: 40px;
+  border-bottom: 1px solid var(--core-border-subtle);
+  background-color: var(--core-chrome);
+}
+
+.row {
+  height: var(--core-row-height);
+  border-bottom: 1px solid var(--core-border-subtle);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
