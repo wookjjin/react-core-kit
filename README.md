@@ -1,6 +1,16 @@
 # react-core-kit (`@repo/headless` · `@repo/core` · `@repo/project`)
 
+[![CI](https://github.com/wookjjin/react-core-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/wookjjin/react-core-kit/actions/workflows/ci.yml)
+
 Headless UI 엔진과 순수 HTTP 클라이언트를 최하위 코어(`@repo/headless`)로 분리하고, 기본 디자인 시스템(`@repo/core`)과 Next.js App Router 기반 **Core Console**(`@repo/project`)이 독립적으로 조합되는 3계층 모노레포입니다.
+
+## 라이브 데모
+
+| 대상 | 채널 | 링크 |
+| :--- | :--- | :--- |
+| **Core Console (`apps/project`)** | Vercel (Production & PR Preview) | https://react-core-kit.vercel.app ([/api/health](https://react-core-kit.vercel.app/api/health)) |
+| **Design System (`packages/core`)** | GitHub Pages (Storybook 11) | https://wookjjin.github.io/react-core-kit/ |
+| **Container Image (`Dockerfile`)** | GitHub Container Registry | [ghcr.io/wookjjin/react-core-kit](https://github.com/wookjjin/react-core-kit/pkgs/container/react-core-kit) |
 
 ## 패키지 구조
 
@@ -59,6 +69,7 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 - 배포 항목(`deploy-storybook` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `packages/core/storybook-static`을 GitHub Pages(`https://wookjjin.github.io/react-core-kit/`)로 자동 배포
   - 최초 1회 저장소 설정 필요: **Settings → Pages → Build and deployment → Source: GitHub Actions**
 - 컨테이너 배포(`publish-docker` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `ghcr.io/wookjjin/react-core-kit`에 `:sha-<commit>`, `:main`, `:latest` 태그로 Docker 이미지를 빌드·푸시(`type=gha` 레이어 캐시 적용)
+- 웹 호스팅(Vercel): `Root Directory: apps/project`로 연결되어 `main` 프로덕션 배포 및 PR Preview 배포 자동 수행
 - 참고: `pnpm design:detect`는 로컬 전용 `.agents/` 디렉터리 바이너리를 사용하므로 `AGENTS.md` 규칙에 따라 PR 전 로컬에서 실행합니다.
 
 ## Docker 실행 (Core Console Standalone)
