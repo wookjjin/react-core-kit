@@ -51,9 +51,11 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 - **앱 화면 (`apps/project`)**: 업무용 콘솔(`Operate` 모드: `impeccable` + `ui-publishing`) / 랜딩·쇼케이스(`Persuade` 모드: `design-taste-frontend` + `impeccable`) 분리 적용
 - **CI/PR 품질 게이트**: `pnpm design:detect` + `impeccable` `/critique` + 데스크톱(`1280×800`)·모바일(`390×844`) 렌더링 점검
 
-## GitHub Actions CI
+## GitHub Actions CI / CD
 
-- 워크플로우: [.github/workflows/ci.yml](./.github/workflows/ci.yml) (`main` 브랜치 push / PR 대상)
+- 워크플로우: [.github/workflows/ci.yml](./.github/workflows/ci.yml) (`main` 브랜치 push / PR / 수동 `workflow_dispatch` 대상)
 - 실행 환경: `.nvmrc`(`26.14.0`) + `pnpm` 캐시 + `.turbo` 캐시
-- 검증 항목: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
+- 검증 항목(`verify` Job): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
+- 배포 항목(`deploy-storybook` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `packages/core/storybook-static`을 GitHub Pages(`https://wookjjin.github.io/react-core-kit/`)로 자동 배포
+  - 최초 1회 저장소 설정 필요: **Settings → Pages → Build and deployment → Source: GitHub Actions**
 - 참고: `pnpm design:detect`는 로컬 전용 `.agents/` 디렉터리 바이너리를 사용하므로 `AGENTS.md` 규칙에 따라 PR 전 로컬에서 실행합니다.
