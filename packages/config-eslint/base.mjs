@@ -17,6 +17,8 @@ export const baseConfig = [
       '**/dist/**',
       '**/storybook-static/**',
       '**/.turbo/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
       'next-env.d.ts',
     ],
   },

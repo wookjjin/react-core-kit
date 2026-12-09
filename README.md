@@ -49,6 +49,8 @@ pnpm test:storybook  # Portable Stories 인터랙션 테스트 실행
 pnpm lint            # ESLint + 경계 규칙(eslint-plugin-boundaries) 검증
 pnpm typecheck       # 전체 패키지 TypeScript 타입 검사
 pnpm test            # Vitest 단위/컴포넌트 테스트 실행
+pnpm test:e2e        # @repo/project Playwright E2E 테스트 (데스크톱 + 모바일)
+pnpm test:e2e:ui     # Playwright UI 모드 실행
 pnpm build           # 프로덕션 빌드 검증
 pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트 스캔
 ```
@@ -65,7 +67,7 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 
 - 워크플로우: [.github/workflows/ci.yml](./.github/workflows/ci.yml) (`main` 브랜치 push / PR / 수동 `workflow_dispatch` 대상)
 - 실행 환경: `.nvmrc`(`26.14.0`) + `pnpm` 캐시 + `.turbo` 캐시
-- 검증 항목(`verify` Job): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
+- 검증 항목(`verify` Job): `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:storybook`, `pnpm build`, `pnpm test:e2e` (Playwright Chromium `1280×800` + `390×844`), `pnpm build-storybook`, `scripts/dev.mjs` CLI 스모크 체크
 - 배포 항목(`deploy-storybook` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `packages/core/storybook-static`을 GitHub Pages(`https://wookjjin.github.io/react-core-kit/`)로 자동 배포
   - 최초 1회 저장소 설정 필요: **Settings → Pages → Build and deployment → Source: GitHub Actions**
 - 컨테이너 배포(`publish-docker` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `ghcr.io/wookjjin/react-core-kit`에 `:sha-<commit>`, `:main`, `:latest` 태그로 Docker 이미지를 빌드·푸시(`type=gha` 레이어 캐시 적용)

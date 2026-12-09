@@ -16,6 +16,8 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "test:e2e": "pnpm --filter @repo/project test:e2e",
+    "test:e2e:ui": "pnpm --filter @repo/project test:e2e:ui",
     "test:storybook": "pnpm --filter @repo/core test:storybook",
     "design:detect": ".agents/skills/impeccable/scripts/impeccable detect packages/core/src apps/project/src",
     "storybook": "pnpm --filter @repo/core storybook",

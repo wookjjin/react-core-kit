@@ -9,4 +9,7 @@ export default defineConfig({
       '@headless': path.resolve(import.meta.dirname, '../../packages/headless/src'),
     },
   },
+  test: {
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
 });
