@@ -10,6 +10,8 @@ const workspaceRoot = path.resolve(
 export default function createNextConfig(phase: string): NextConfig {
   return {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+    output: 'standalone',
+    outputFileTracingRoot: workspaceRoot,
     transpilePackages: ['@repo/headless', '@repo/core'],
     turbopack: {
       root: workspaceRoot,

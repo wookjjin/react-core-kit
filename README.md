@@ -59,3 +59,13 @@ pnpm design:detect   # impeccable 안티패턴 및 DESIGN.md 토큰 드리프트
 - 배포 항목(`deploy-storybook` Job): `verify` 통과 후 `main` push 또는 `workflow_dispatch` 시 `packages/core/storybook-static`을 GitHub Pages(`https://wookjjin.github.io/react-core-kit/`)로 자동 배포
   - 최초 1회 저장소 설정 필요: **Settings → Pages → Build and deployment → Source: GitHub Actions**
 - 참고: `pnpm design:detect`는 로컬 전용 `.agents/` 디렉터리 바이너리를 사용하므로 `AGENTS.md` 규칙에 따라 PR 전 로컬에서 실행합니다.
+
+## Docker 실행 (Core Console Standalone)
+
+`apps/project`는 `output: 'standalone'`과 `GET /api/health` 헬스체크를 포함하며, 루트 [Dockerfile](./Dockerfile)의 4단계 멀티 스테이지 빌드로 비루트(`nextjs`) 최소 런타임 이미지를 생성할 수 있습니다.
+
+```bash
+docker build -t core-console .
+docker run --rm -p 3000:3000 core-console
+curl http://localhost:3000/api/health
+```
