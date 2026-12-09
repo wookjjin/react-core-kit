@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 
 ARG NODE_VERSION=26.14.0
+ARG PNPM_VERSION=10.32.1
 
 # 1. Base: Node.js + pnpm (aligned with .nvmrc & package.json packageManager)
 FROM node:${NODE_VERSION}-alpine AS base
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
+ARG PNPM_VERSION
+ENV pnpm_config_store_dir="/pnpm/store"
 RUN apk add --no-cache libc6-compat \
-  && corepack enable \
-  && corepack prepare pnpm@10.32.1 --activate
+  && npm install -g "pnpm@${PNPM_VERSION}"
 WORKDIR /app
 
 # 2. Deps: copy workspace manifests first for Docker layer caching
