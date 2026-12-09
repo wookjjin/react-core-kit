@@ -29,7 +29,7 @@ COPY packages ./packages
 COPY apps/project ./apps/project
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
-RUN pnpm --filter @repo/project build
+RUN pnpm --filter @repo/project... build
 
 # 4. Runner: minimal non-root production runtime
 FROM node:${NODE_VERSION}-alpine AS runner

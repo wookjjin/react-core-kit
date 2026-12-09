@@ -14,11 +14,11 @@ Headless UI 엔진과 순수 HTTP 클라이언트를 최하위 코어(`@repo/hea
 
 ## 패키지 구조
 
-- `packages/headless` (`@repo/headless`): 스타일 0 · 도메인 0 · 프레임워크 무의존 코어
+- `packages/headless` (`@repo/headless`): 스타일 0 · 도메인 0 · 프레임워크 무의존 코어 (`tsdown` ESM + `.d.ts` 사전 번들)
   - `./http`: 순수 TypeScript `HttpClient` / `HttpError` (Server & Client 공용)
   - `./ui`: 통합 진입점 (`./ui/shared`, `./ui/dialog`, `./ui/popover`, `./ui/select`, `./ui/table` 등 컴포넌트 단위 subpath export 제공)
   - 공통 UI 컴포넌트 작성 규칙은 [packages/headless/CONVENTIONS.md](./packages/headless/CONVENTIONS.md) 참고
-- `packages/core` (`@repo/core`): CSS Variables(`--core-*`) + CSS Modules 기반의 제로 런타임 기본 디자인 시스템 (`@repo/headless`만 의존, `./ui/badge`, `./ui/dialog`, `./ui/popover`, `./ui/select`, `./ui/table` subpath export 제공)
+- `packages/core` (`@repo/core`): CSS Variables(`--core-*`) + CSS Modules 기반의 제로 런타임 기본 디자인 시스템 (`tsdown` + Lightning CSS 사전 번들, `@repo/headless`만 의존, `./ui/badge`, `./ui/dialog`, `./ui/popover`, `./ui/select`, `./ui/table` subpath export 제공)
 - `packages/config-typescript`, `packages/config-eslint`: 공통 TS 설정 및 `eslint-plugin-boundaries` 경계 강제 규칙
 - `apps/project` (`@repo/project`): Next.js 16 App Router (Core Console) 비즈니스 애플리케이션
   - `src/app/`: 얇은 라우팅 껍데기 (각 `features/<slice>`의 `index.ts`만 import)

@@ -11,9 +11,9 @@ const DEV_MODES = [
     id: 'app',
     aliases: ['1', 'app', 'local', 'next', 'project'],
     label: '로컬 앱 (Next.js)',
-    detail: '@repo/project  http://localhost:3000',
+    detail: '@repo/project (+ @repo/headless, @repo/core watch)  http://localhost:3000',
     command: 'pnpm',
-    args: ['--filter', '@repo/project', 'dev'],
+    args: ['exec', 'turbo', 'run', 'dev', '--filter=@repo/project...'],
   },
   {
     id: 'storybook',

@@ -6,18 +6,19 @@
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^build", "^lint"]
     },
     "typegen": {
       "outputs": [".next/types/**", "next-env.d.ts"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck", "typegen"]
+      "dependsOn": ["^build", "^typecheck", "typegen"]
     },
     "test": {
-      "dependsOn": ["^test"]
+      "dependsOn": ["^build", "^test"]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

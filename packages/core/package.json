@@ -2,48 +2,170 @@
   "name": "@repo/core",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
   "exports": {
-    "./ui": "./src/ui/index.ts",
-    "./ui/accordion": "./src/ui/accordion/index.ts",
-    "./ui/alert": "./src/ui/alert/index.ts",
-    "./ui/alert-dialog": "./src/ui/alert-dialog/index.ts",
-    "./ui/avatar": "./src/ui/avatar/index.ts",
-    "./ui/badge": "./src/ui/badge/index.ts",
-    "./ui/breadcrumb": "./src/ui/breadcrumb/index.ts",
-    "./ui/button": "./src/ui/button/index.ts",
-    "./ui/checkbox": "./src/ui/checkbox/index.ts",
-    "./ui/combobox": "./src/ui/combobox/index.ts",
-    "./ui/command-palette": "./src/ui/command-palette/index.ts",
-    "./ui/copy-button": "./src/ui/copy-button/index.ts",
-    "./ui/date-picker": "./src/ui/date-picker/index.ts",
-    "./ui/dialog": "./src/ui/dialog/index.ts",
-    "./ui/drawer": "./src/ui/drawer/index.ts",
-    "./ui/dropdown-menu": "./src/ui/dropdown-menu/index.ts",
-    "./ui/empty-state": "./src/ui/empty-state/index.ts",
-    "./ui/field": "./src/ui/field/index.ts",
-    "./ui/file-upload": "./src/ui/file-upload/index.ts",
-    "./ui/input": "./src/ui/input/index.ts",
-    "./ui/pagination": "./src/ui/pagination/index.ts",
-    "./ui/popover": "./src/ui/popover/index.ts",
-    "./ui/progress": "./src/ui/progress/index.ts",
-    "./ui/radio-group": "./src/ui/radio-group/index.ts",
-    "./ui/search-input": "./src/ui/search-input/index.ts",
-    "./ui/select": "./src/ui/select/index.ts",
-    "./ui/separator": "./src/ui/separator/index.ts",
-    "./ui/skeleton": "./src/ui/skeleton/index.ts",
-    "./ui/slider": "./src/ui/slider/index.ts",
-    "./ui/spinner": "./src/ui/spinner/index.ts",
-    "./ui/stepper": "./src/ui/stepper/index.ts",
-    "./ui/switch": "./src/ui/switch/index.ts",
-    "./ui/table": "./src/ui/table/index.ts",
-    "./ui/tabs": "./src/ui/tabs/index.ts",
-    "./ui/tag": "./src/ui/tag/index.ts",
-    "./ui/textarea": "./src/ui/textarea/index.ts",
-    "./ui/toast": "./src/ui/toast/index.ts",
-    "./ui/tooltip": "./src/ui/tooltip/index.ts",
-    "./tokens.css": "./src/styles/tokens.css"
+    "./ui": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./ui/accordion": {
+      "types": "./dist/accordion/index.d.mts",
+      "default": "./dist/accordion/index.mjs"
+    },
+    "./ui/alert": {
+      "types": "./dist/alert/index.d.mts",
+      "default": "./dist/alert/index.mjs"
+    },
+    "./ui/alert-dialog": {
+      "types": "./dist/alert-dialog/index.d.mts",
+      "default": "./dist/alert-dialog/index.mjs"
+    },
+    "./ui/avatar": {
+      "types": "./dist/avatar/index.d.mts",
+      "default": "./dist/avatar/index.mjs"
+    },
+    "./ui/badge": {
+      "types": "./dist/badge/index.d.mts",
+      "default": "./dist/badge/index.mjs"
+    },
+    "./ui/breadcrumb": {
+      "types": "./dist/breadcrumb/index.d.mts",
+      "default": "./dist/breadcrumb/index.mjs"
+    },
+    "./ui/button": {
+      "types": "./dist/button/index.d.mts",
+      "default": "./dist/button/index.mjs"
+    },
+    "./ui/checkbox": {
+      "types": "./dist/checkbox/index.d.mts",
+      "default": "./dist/checkbox/index.mjs"
+    },
+    "./ui/combobox": {
+      "types": "./dist/combobox/index.d.mts",
+      "default": "./dist/combobox/index.mjs"
+    },
+    "./ui/command-palette": {
+      "types": "./dist/command-palette/index.d.mts",
+      "default": "./dist/command-palette/index.mjs"
+    },
+    "./ui/copy-button": {
+      "types": "./dist/copy-button/index.d.mts",
+      "default": "./dist/copy-button/index.mjs"
+    },
+    "./ui/date-picker": {
+      "types": "./dist/date-picker/index.d.mts",
+      "default": "./dist/date-picker/index.mjs"
+    },
+    "./ui/dialog": {
+      "types": "./dist/dialog/index.d.mts",
+      "default": "./dist/dialog/index.mjs"
+    },
+    "./ui/drawer": {
+      "types": "./dist/drawer/index.d.mts",
+      "default": "./dist/drawer/index.mjs"
+    },
+    "./ui/dropdown-menu": {
+      "types": "./dist/dropdown-menu/index.d.mts",
+      "default": "./dist/dropdown-menu/index.mjs"
+    },
+    "./ui/empty-state": {
+      "types": "./dist/empty-state/index.d.mts",
+      "default": "./dist/empty-state/index.mjs"
+    },
+    "./ui/field": {
+      "types": "./dist/field/index.d.mts",
+      "default": "./dist/field/index.mjs"
+    },
+    "./ui/file-upload": {
+      "types": "./dist/file-upload/index.d.mts",
+      "default": "./dist/file-upload/index.mjs"
+    },
+    "./ui/input": {
+      "types": "./dist/input/index.d.mts",
+      "default": "./dist/input/index.mjs"
+    },
+    "./ui/pagination": {
+      "types": "./dist/pagination/index.d.mts",
+      "default": "./dist/pagination/index.mjs"
+    },
+    "./ui/popover": {
+      "types": "./dist/popover/index.d.mts",
+      "default": "./dist/popover/index.mjs"
+    },
+    "./ui/progress": {
+      "types": "./dist/progress/index.d.mts",
+      "default": "./dist/progress/index.mjs"
+    },
+    "./ui/radio-group": {
+      "types": "./dist/radio-group/index.d.mts",
+      "default": "./dist/radio-group/index.mjs"
+    },
+    "./ui/search-input": {
+      "types": "./dist/search-input/index.d.mts",
+      "default": "./dist/search-input/index.mjs"
+    },
+    "./ui/select": {
+      "types": "./dist/select/index.d.mts",
+      "default": "./dist/select/index.mjs"
+    },
+    "./ui/separator": {
+      "types": "./dist/separator/index.d.mts",
+      "default": "./dist/separator/index.mjs"
+    },
+    "./ui/skeleton": {
+      "types": "./dist/skeleton/index.d.mts",
+      "default": "./dist/skeleton/index.mjs"
+    },
+    "./ui/slider": {
+      "types": "./dist/slider/index.d.mts",
+      "default": "./dist/slider/index.mjs"
+    },
+    "./ui/spinner": {
+      "types": "./dist/spinner/index.d.mts",
+      "default": "./dist/spinner/index.mjs"
+    },
+    "./ui/stepper": {
+      "types": "./dist/stepper/index.d.mts",
+      "default": "./dist/stepper/index.mjs"
+    },
+    "./ui/switch": {
+      "types": "./dist/switch/index.d.mts",
+      "default": "./dist/switch/index.mjs"
+    },
+    "./ui/table": {
+      "types": "./dist/table/index.d.mts",
+      "default": "./dist/table/index.mjs"
+    },
+    "./ui/tabs": {
+      "types": "./dist/tabs/index.d.mts",
+      "default": "./dist/tabs/index.mjs"
+    },
+    "./ui/tag": {
+      "types": "./dist/tag/index.d.mts",
+      "default": "./dist/tag/index.mjs"
+    },
+    "./ui/textarea": {
+      "types": "./dist/textarea/index.d.mts",
+      "default": "./dist/textarea/index.mjs"
+    },
+    "./ui/toast": {
+      "types": "./dist/toast/index.d.mts",
+      "default": "./dist/toast/index.mjs"
+    },
+    "./ui/tooltip": {
+      "types": "./dist/tooltip/index.d.mts",
+      "default": "./dist/tooltip/index.mjs"
+    },
+    "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -67,6 +189,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "@tsdown/css": "0.23.9",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -75,6 +198,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "storybook": "^11.0.3",
+    "tsdown": "^0.23.9",
     "typescript": "^6.0.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
