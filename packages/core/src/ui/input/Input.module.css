@@ -1,0 +1,45 @@
+.input {
+  width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-surface);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sm {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.md {
+  min-height: var(--core-control-height);
+}
+
+.input::placeholder {
+  color: var(--core-text-faint);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.input[data-invalid] {
+  border-color: var(--core-danger);
+}
+
+.input[data-invalid]:focus-visible {
+  outline-color: var(--core-danger);
+}
+
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: var(--core-surface-hover);
+}

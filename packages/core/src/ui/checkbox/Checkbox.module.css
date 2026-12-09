@@ -1,0 +1,90 @@
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--core-font-sans);
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-xs);
+  background-color: var(--core-surface);
+  color: var(--core-primary-foreground);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.box:hover:not(:disabled) {
+  background-color: var(--core-surface-hover);
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.box[data-state='checked'],
+.box[data-state='indeterminate'] {
+  border-color: var(--core-primary);
+  background-color: var(--core-primary);
+}
+
+.box[data-state='checked']:hover:not(:disabled),
+.box[data-state='indeterminate']:hover:not(:disabled) {
+  border-color: var(--core-primary-hover);
+  background-color: var(--core-primary-hover);
+}
+
+.box[data-invalid] {
+  border-color: var(--core-danger);
+}
+
+.box[data-invalid]:focus-visible {
+  outline-color: var(--core-danger);
+}
+
+.box:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.textGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--core-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--core-text-muted);
+}
+
+.root[data-disabled] .label {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

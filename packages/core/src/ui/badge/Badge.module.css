@@ -1,0 +1,38 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--core-radius-pill);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+}
+
+.badge:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.neutral {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text-muted);
+}
+
+.success {
+  background-color: var(--core-success-bg);
+  color: var(--core-success-text);
+}
+
+.warning {
+  background-color: var(--core-warning-bg);
+  color: var(--core-warning-text);
+}
+
+.danger {
+  background-color: var(--core-danger-bg);
+  color: var(--core-danger-text);
+}

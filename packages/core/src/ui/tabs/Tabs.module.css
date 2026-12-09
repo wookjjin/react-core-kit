@@ -1,0 +1,137 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--core-font-sans);
+}
+
+.root[data-orientation='vertical'] {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.list[data-orientation='vertical'] {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: visible;
+}
+
+.underline {
+  gap: 4px;
+  border-bottom: 1px solid var(--core-border-subtle);
+  padding: 0 4px;
+}
+
+.underline[data-flush] {
+  padding: 0 20px;
+}
+
+.underline[data-orientation='vertical'] {
+  border-bottom: 0;
+  border-right: 1px solid var(--core-border-subtle);
+  padding: 4px 0;
+}
+
+.pill {
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--core-radius-md);
+  background-color: var(--core-surface-hover);
+  width: fit-content;
+}
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--core-text-muted);
+  font-family: var(--core-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: -2px;
+}
+
+.trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.underline .trigger {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--core-radius-sm) var(--core-radius-sm) 0 0;
+}
+
+.underline .trigger:hover:not(:disabled) {
+  color: var(--core-text);
+}
+
+.underline .trigger[data-state='active'] {
+  color: var(--core-primary);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--core-primary);
+}
+
+.pill .trigger {
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: var(--core-radius-sm);
+}
+
+.pill .trigger:hover:not(:disabled) {
+  color: var(--core-text);
+}
+
+.pill .trigger[data-state='active'] {
+  background-color: var(--core-surface);
+  color: var(--core-text-strong);
+  font-weight: 600;
+  box-shadow: var(--core-shadow-sm);
+}
+
+.panel {
+  padding-top: 12px;
+  outline: none;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+  border-radius: var(--core-radius-sm);
+}
+
+@media (max-width: 480px) {
+  .underline[data-flush] {
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+}

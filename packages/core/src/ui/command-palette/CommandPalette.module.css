@@ -1,0 +1,140 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: var(--core-overlay);
+}
+
+.content {
+  position: fixed;
+  top: min(18vh, 140px);
+  left: 50%;
+  z-index: 60;
+  width: min(calc(100vw - 32px), 540px);
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-lg);
+  background-color: var(--core-raised);
+  color: var(--core-text);
+  box-shadow: var(--core-shadow-float);
+  font-family: var(--core-font-sans);
+  overflow: hidden;
+  transform: translateX(-50%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--core-border-subtle);
+}
+
+.searchIcon {
+  color: var(--core-icon);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--core-text-strong);
+  font-family: var(--core-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.input::placeholder {
+  color: var(--core-text-faint);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.group[hidden] {
+  display: none;
+}
+
+.group + .group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--core-border-subtle);
+}
+
+.group [data-command-group-heading] {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--core-text-muted);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--core-radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.item[data-highlighted] {
+  background-color: var(--core-surface-hover);
+}
+
+.item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.itemMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--core-text-strong);
+}
+
+.itemDesc {
+  font-size: 12px;
+  color: var(--core-text-muted);
+}
+
+.kbd {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-xs);
+  background-color: var(--core-surface-hover);
+  color: var(--core-text-muted);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--core-text-muted);
+}

@@ -1,0 +1,100 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--core-font-sans);
+}
+
+.root[data-orientation='horizontal'] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-pill);
+  background-color: var(--core-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.radio:hover:not(:disabled) {
+  background-color: var(--core-surface-hover);
+}
+
+.radio:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.radio[data-state='checked'] {
+  border-color: var(--core-primary);
+}
+
+.radio[data-invalid] {
+  border-color: var(--core-danger);
+}
+
+.radio[data-invalid]:focus-visible {
+  outline-color: var(--core-danger);
+}
+
+.radio:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--core-radius-pill);
+  background-color: var(--core-primary);
+}
+
+.textGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--core-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--core-text-muted);
+}
+
+.optionRow[data-disabled] .label {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio {
+    transition: none;
+  }
+}

@@ -1,0 +1,21 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--core-canvas);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sb-core-stage {
+  padding: 20px;
+  border-radius: var(--core-radius-md);
+  background-color: var(--core-canvas);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+}

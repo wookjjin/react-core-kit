@@ -1,0 +1,147 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  font-family: var(--core-font-sans);
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 16px;
+  border: 1px dashed var(--core-border);
+  border-radius: var(--core-radius-md);
+  background-color: var(--core-surface);
+  color: var(--core-text);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover:not([data-disabled]) {
+  background-color: var(--core-surface-hover);
+}
+
+.dropzone:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.dropzone[data-dragging] {
+  border-color: var(--core-primary);
+  background-color: var(--core-primary-soft);
+}
+
+.dropzone[data-invalid] {
+  border-color: var(--core-danger);
+}
+
+.dropzone[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.iconBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--core-radius-pill);
+  background-color: var(--core-surface-hover);
+  color: var(--core-icon);
+}
+
+.dropzone[data-dragging] .iconBadge {
+  background-color: var(--core-primary);
+  color: var(--core-primary-foreground);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--core-text-strong);
+}
+
+.description {
+  font-size: 12px;
+  color: var(--core-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--core-danger-text);
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-surface);
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--core-text);
+}
+
+.fileMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.fileSize {
+  font-size: 12px;
+  color: var(--core-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.removeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--core-radius-xs);
+  background: transparent;
+  color: var(--core-icon);
+  cursor: pointer;
+}
+
+.removeBtn:hover {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text);
+}
+
+.removeBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 1px;
+}

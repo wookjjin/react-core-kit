@@ -1,0 +1,14 @@
+.content {
+  z-index: 75;
+  max-width: 240px;
+  padding: 5px 8px;
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-text-strong);
+  color: var(--core-surface);
+  box-shadow: var(--core-shadow-sm);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+}

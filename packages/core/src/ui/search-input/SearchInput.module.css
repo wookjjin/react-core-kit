@@ -1,0 +1,92 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  font-family: var(--core-font-sans);
+}
+
+.sm {
+  --search-height: 28px;
+  --search-font-size: 12.5px;
+}
+
+.md {
+  --search-height: var(--core-control-height);
+  --search-font-size: 13px;
+}
+
+.leadingIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--core-icon);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--search-height);
+  padding: 5px 32px 5px 30px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-surface);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: var(--search-font-size);
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--core-text-faint);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.input[data-invalid] {
+  border-color: var(--core-danger);
+}
+
+.input[data-invalid]:focus-visible {
+  outline-color: var(--core-danger);
+}
+
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: var(--core-surface-hover);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--core-radius-xs);
+  background: transparent;
+  color: var(--core-icon);
+  cursor: pointer;
+}
+
+.clearBtn:hover {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text);
+}
+
+.clearBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 1px;
+}

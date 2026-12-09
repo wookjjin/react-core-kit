@@ -1,0 +1,157 @@
+.viewport {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-md);
+  background-color: var(--core-raised);
+  box-shadow: var(--core-shadow-float);
+  font-family: var(--core-font-sans);
+  color: var(--core-text);
+  animation: core-toast-in 0.16s ease-out;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex: none;
+}
+
+.toast[data-variant='info'] .icon {
+  color: var(--core-info-text);
+}
+
+.toast[data-variant='success'] .icon {
+  color: var(--core-success-text);
+}
+
+.toast[data-variant='warning'] .icon {
+  color: var(--core-warning-text);
+}
+
+.toast[data-variant='danger'] .icon {
+  color: var(--core-danger-text);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--core-text-strong);
+}
+
+.description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--core-text-muted);
+}
+
+.actions {
+  margin-top: 6px;
+}
+
+.actionBtn {
+  padding: 2px 8px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-xs);
+  background-color: var(--core-surface);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.actionBtn:hover {
+  background-color: var(--core-surface-hover);
+}
+
+.actionBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--core-radius-xs);
+  background: transparent;
+  color: var(--core-icon);
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.closeBtn:hover {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text-strong);
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .viewport {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}
+
+@keyframes core-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  .closeBtn {
+    transition: none;
+  }
+}

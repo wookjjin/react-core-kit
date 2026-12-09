@@ -1,0 +1,36 @@
+.separator {
+  flex: none;
+  background-color: var(--core-border-subtle);
+}
+
+.horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.vertical {
+  width: 1px;
+  align-self: stretch;
+  min-height: 16px;
+}
+
+.labeled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-family: var(--core-font-sans);
+}
+
+.line {
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--core-border-subtle);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--core-text-muted);
+  white-space: nowrap;
+}
