@@ -1,0 +1,229 @@
+'use client';
+
+import { createRef, useRef, useState } from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { Portal } from './Portal';
+import { Slot } from './Slot';
+import { composeEventHandlers } from './composeEventHandlers';
+import { createStrictContext } from './createStrictContext';
+import { useDismissableLayer } from './useDismissableLayer';
+import { useFocusTrap } from './useFocusTrap';
+
+describe('headless/ui/shared', () => {
+  it('Slot merges className, style, refs, and event handlers while respecting defaultPrevented', async () => {
+    const user = userEvent.setup();
+    const slotRef = createRef<HTMLElement>();
+    const childRef = createRef<HTMLButtonElement>();
+    const parentClick = vi.fn();
+
+    render(
+      <Slot
+        ref={slotRef}
+        className="parent-cls"
+        style={{ color: 'red', padding: 4 }}
+        onClick={parentClick}
+      >
+        <button
+          ref={childRef}
+          className="child-cls"
+          style={{ color: 'blue' }}
+          onClick={(e) => {
+            e.preventDefault();
+          }}
+        >
+          Click
+        </button>
+      </Slot>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Click' });
+    expect(button).toHaveClass('parent-cls', 'child-cls');
+    expect(button).toHaveStyle({ color: 'rgb(0, 0, 255)', padding: '4px' });
+    expect(slotRef.current).toBe(button);
+    expect(childRef.current).toBe(button);
+
+    await user.click(button);
+    expect(parentClick).not.toHaveBeenCalled();
+  });
+
+  it('composeEventHandlers executes internal handler unless defaultPrevented', () => {
+    const ourHandler = vi.fn();
+    const composed = composeEventHandlers<{ defaultPrevented: boolean }>(
+      (e) => {
+        e.defaultPrevented = true;
+      },
+      ourHandler,
+    );
+
+    composed({ defaultPrevented: false });
+    expect(ourHandler).not.toHaveBeenCalled();
+  });
+
+  it('Portal renders into target container and renders inline when disabled', () => {
+    const target = document.createElement('div');
+    target.setAttribute('data-testid', 'portal-target');
+    document.body.appendChild(target);
+
+    const { rerender } = render(
+      <div data-testid="host">
+        <Portal container={target}>
+          <span>Portaled</span>
+        </Portal>
+      </div>,
+    );
+
+    expect(target).toHaveTextContent('Portaled');
+    expect(screen.getByTestId('host')).not.toHaveTextContent('Portaled');
+
+    rerender(
+      <div data-testid="host">
+        <Portal container={target} disabled>
+          <span>Inline</span>
+        </Portal>
+      </div>,
+    );
+
+    expect(screen.getByTestId('host')).toHaveTextContent('Inline');
+    target.remove();
+  });
+
+  it('useDismissableLayer dismisses on outside click and Escape', async () => {
+    const user = userEvent.setup();
+    const onDismiss = vi.fn();
+
+    function LayerExample() {
+      const ref = useRef<HTMLDivElement | null>(null);
+      useDismissableLayer({ enabled: true, containerRef: ref, onDismiss });
+      return (
+        <div>
+          <div ref={ref} data-testid="inside">
+            Inside
+          </div>
+          <button type="button">Outside</button>
+        </div>
+      );
+    }
+
+    render(<LayerExample />);
+
+    await user.click(screen.getByTestId('inside'));
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    await user.keyboard('{Escape}');
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('useDismissableLayer only dismisses the topmost active layer in nested overlays', async () => {
+    const user = userEvent.setup();
+
+    function NestedLayers() {
+      const [outerOpen, setOuterOpen] = useState(true);
+      const [innerOpen, setInnerOpen] = useState(true);
+      const outerRef = useRef<HTMLDivElement | null>(null);
+      const innerRef = useRef<HTMLDivElement | null>(null);
+
+      useDismissableLayer({
+        enabled: outerOpen,
+        containerRef: outerRef,
+        onDismiss: () => setOuterOpen(false),
+      });
+      useDismissableLayer({
+        enabled: innerOpen,
+        containerRef: innerRef,
+        onDismiss: () => setInnerOpen(false),
+      });
+
+      return (
+        <div>
+          {outerOpen && (
+            <div ref={outerRef} data-testid="outer">
+              Outer
+              {innerOpen && (
+                <div ref={innerRef} data-testid="inner">
+                  Inner
+                </div>
+              )}
+            </div>
+          )}
+          <button type="button">Outside</button>
+        </div>
+      );
+    }
+
+    render(<NestedLayers />);
+    expect(screen.getByTestId('outer')).toBeInTheDocument();
+    expect(screen.getByTestId('inner')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('inner')).not.toBeInTheDocument();
+    expect(screen.getByTestId('outer')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(screen.queryByTestId('outer')).not.toBeInTheDocument();
+  });
+
+  it('useFocusTrap cycles Tab within container and restores previous focus on close', async () => {
+    const user = userEvent.setup();
+
+    function TrapExample() {
+      const [open, setOpen] = useState(false);
+      const trapRef = useRef<HTMLDivElement | null>(null);
+      useFocusTrap({ active: open, containerRef: trapRef });
+
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open
+          </button>
+          {open && (
+            <div ref={trapRef}>
+              <button type="button">First</button>
+              <button type="button" onClick={() => setOpen(false)}>
+                Close
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    render(<TrapExample />);
+    const openBtn = screen.getByRole('button', { name: 'Open' });
+    openBtn.focus();
+    await user.click(openBtn);
+
+    const firstBtn = screen.getByRole('button', { name: 'First' });
+    const closeBtn = screen.getByRole('button', { name: 'Close' });
+    expect(firstBtn).toHaveFocus();
+
+    await user.tab();
+    expect(closeBtn).toHaveFocus();
+
+    await user.tab();
+    expect(firstBtn).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(closeBtn).toHaveFocus();
+
+    await user.click(closeBtn);
+    expect(openBtn).toHaveFocus();
+  });
+
+  it('createStrictContext throws helpful error outside Provider', () => {
+    const [, useStrict] = createStrictContext<{ id: string }>('DemoContext');
+
+    function BrokenConsumer() {
+      useStrict('DemoConsumer');
+      return null;
+    }
+
+    expect(() => render(<BrokenConsumer />)).toThrow(
+      '<DemoConsumer> must be rendered inside <DemoContext>.',
+    );
+  });
+});

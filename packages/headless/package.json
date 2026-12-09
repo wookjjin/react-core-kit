@@ -1,0 +1,55 @@
+{
+  "name": "@repo/headless",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./http": "./src/http/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/shared": "./src/ui/shared/index.ts",
+    "./ui/accordion": "./src/ui/components/accordion/index.ts",
+    "./ui/alert-dialog": "./src/ui/components/alert-dialog/index.ts",
+    "./ui/checkbox": "./src/ui/components/checkbox/index.ts",
+    "./ui/combobox": "./src/ui/components/combobox/index.ts",
+    "./ui/command-palette": "./src/ui/components/command-palette/index.ts",
+    "./ui/date-picker": "./src/ui/components/date-picker/index.ts",
+    "./ui/dialog": "./src/ui/components/dialog/index.ts",
+    "./ui/drawer": "./src/ui/components/drawer/index.ts",
+    "./ui/dropdown-menu": "./src/ui/components/dropdown-menu/index.ts",
+    "./ui/field": "./src/ui/components/field/index.ts",
+    "./ui/file-upload": "./src/ui/components/file-upload/index.ts",
+    "./ui/pagination": "./src/ui/components/pagination/index.ts",
+    "./ui/popover": "./src/ui/components/popover/index.ts",
+    "./ui/radio-group": "./src/ui/components/radio-group/index.ts",
+    "./ui/select": "./src/ui/components/select/index.ts",
+    "./ui/slider": "./src/ui/components/slider/index.ts",
+    "./ui/switch": "./src/ui/components/switch/index.ts",
+    "./ui/table": "./src/ui/components/table/index.ts",
+    "./ui/tabs": "./src/ui/components/tabs/index.ts",
+    "./ui/toast": "./src/ui/components/toast/index.ts",
+    "./ui/tooltip": "./src/ui/components/tooltip/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@repo/config-eslint": "workspace:*",
+    "@repo/config-typescript": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
