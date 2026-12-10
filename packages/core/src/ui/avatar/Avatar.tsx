@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { HTMLAttributes, Ref } from 'react';
 import styles from './Avatar.module.css';
 
@@ -37,10 +37,6 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    setFailedSrc(null);
-  }, [src]);
 
   const showImage = Boolean(src) && failedSrc !== src;
   const label = alt ?? name ?? 'User avatar';

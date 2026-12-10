@@ -214,6 +214,57 @@ describe('headless/ui/shared', () => {
     expect(openBtn).toHaveFocus();
   });
 
+  it('useFocusTrap skips hidden/inert elements and respects initialFocusRef', async () => {
+    const user = userEvent.setup();
+
+    function VisibilityTrapExample() {
+      const trapRef = useRef<HTMLDivElement | null>(null);
+      const preferredRef = useRef<HTMLButtonElement | null>(null);
+      useFocusTrap({
+        active: true,
+        containerRef: trapRef,
+        initialFocusRef: preferredRef,
+      });
+
+      return (
+        <div ref={trapRef}>
+          <button type="button" hidden>
+            Hidden Attr
+          </button>
+          <button type="button" style={{ display: 'none' }}>
+            Display None
+          </button>
+          <button type="button" style={{ visibility: 'hidden' }}>
+            Visibility Hidden
+          </button>
+          <div aria-hidden="true">
+            <button type="button">Ancestor Aria Hidden</button>
+          </div>
+          <div inert>
+            <button type="button">Inert Child</button>
+          </div>
+          <button type="button">Visible First</button>
+          <button type="button" ref={preferredRef}>
+            Preferred Second
+          </button>
+        </div>
+      );
+    }
+
+    render(<VisibilityTrapExample />);
+
+    const visibleFirst = screen.getByRole('button', { name: 'Visible First' });
+    const preferredSecond = screen.getByRole('button', { name: 'Preferred Second' });
+
+    expect(preferredSecond).toHaveFocus();
+
+    await user.tab();
+    expect(visibleFirst).toHaveFocus();
+
+    await user.tab();
+    expect(preferredSecond).toHaveFocus();
+  });
+
   it('createStrictContext throws helpful error outside Provider', () => {
     const [, useStrict] = createStrictContext<{ id: string }>('DemoContext');
 

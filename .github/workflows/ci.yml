@@ -49,6 +49,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check Dockerfile toolchain version sync
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const nvmrc = fs.readFileSync(".nvmrc", "utf8").trim();
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const pnpmVersion = String(pkg.packageManager || "").replace(/^pnpm@/, "");
+            const dockerfile = fs.readFileSync("Dockerfile", "utf8");
+            const nodeMatch = dockerfile.match(/^ARG NODE_VERSION=(\S+)/m);
+            const pnpmMatch = dockerfile.match(/^ARG PNPM_VERSION=(\S+)/m);
+            if (!nodeMatch || nodeMatch[1] !== nvmrc) {
+              throw new Error(`Dockerfile NODE_VERSION (${nodeMatch?.[1]}) != .nvmrc (${nvmrc})`);
+            }
+            if (!pnpmMatch || pnpmMatch[1] !== pnpmVersion) {
+              throw new Error(`Dockerfile PNPM_VERSION (${pnpmMatch?.[1]}) != packageManager (${pnpmVersion})`);
+            }
+            console.log(`Toolchain versions aligned: node=${nvmrc}, pnpm=${pnpmVersion}`);
+          '
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -141,6 +163,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Read toolchain versions from .nvmrc and package.json
+        id: toolchain
+        run: |
+          NODE_VERSION=$(tr -d '[:space:]' < .nvmrc)
+          PNPM_VERSION=$(node -e 'console.log(String(JSON.parse(require("node:fs").readFileSync("package.json","utf8")).packageManager||"").replace(/^pnpm@/, ""))')
+          echo "node_version=${NODE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "pnpm_version=${PNPM_VERSION}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -171,3 +201,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          build-args: |
+            NODE_VERSION=${{ steps.toolchain.outputs.node_version }}
+            PNPM_VERSION=${{ steps.toolchain.outputs.pnpm_version }}

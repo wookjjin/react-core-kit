@@ -51,9 +51,9 @@ packages/core/src/ui/
 
 - 패키지 내부 상위 폴더 참조에는 `../` 상대 경로 대신 `@headless/*` 별칭(`@headless/ui/shared/*`, `@headless/ui/components/*`, `@headless/http/*`)만 사용한다. 같은 폴더 내부 파일만 `./`를 허용한다.
 - 외부 소비자의 내부 경로(`@repo/headless/src/*`, `@repo/core/src/*`, `@headless/*`, `@core/*`) 직접 import는 ESLint(`no-restricted-imports`)로 금지합니다.
-- 새 컴포넌트를 추가할 때는 반드시 `package.json`의 `exports`에 subpath를 등록합니다.
-  - `@repo/headless`: `"./ui/<name>": "./src/ui/components/<name>/index.ts"`
-  - `@repo/core`: `"./ui/<name>": "./src/ui/<name>/index.ts"`
+- 새 컴포넌트를 추가할 때는 반드시 `tsdown` 빌드 산출물(`./dist/*`) 기준으로 `package.json`의 `exports`에 subpath를 등록합니다.
+  - `@repo/headless`: `"./ui/<name>": { "types": "./dist/ui/components/<name>/index.d.mts", "default": "./dist/ui/components/<name>/index.mjs" }`
+  - `@repo/core`: `"./ui/<name>": { "types": "./dist/<name>/index.d.mts", "default": "./dist/<name>/index.mjs" }` (전역 토큰·스타일 엔트리는 `"./tokens.css": "./dist/tokens.css"`, `"./styles.css": "./dist/styles.css"`)
 - `@repo/core/ui`는 `@repo/headless/ui*`만 참조할 수 있으며, `@repo/headless/http` 및 `@headless/*` 직접 import는 금지됩니다.
 - `@repo/headless/ui/shared`는 `@headless/ui/components/*`를 참조할 수 없으며, `@repo/headless/ui` 전체는 `.css` import 및 `@headless/http/*` 참조가 금지됩니다.
 

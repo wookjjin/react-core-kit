@@ -66,4 +66,55 @@ test.describe('Billing, Settings, and Demo', () => {
       page.getByRole('heading', { name: '클릭 몇 번으로 끝나는 팀 권한 관리' }),
     ).toBeVisible();
   });
+
+  test('/billing changes account plan inside detail drawer and persists across reload', async ({
+    page,
+  }) => {
+    await page.goto('/billing');
+
+    await page.getByRole('button', { name: '김서연' }).click();
+    const drawer = page.getByRole('dialog', { name: '김서연 청구 상세' });
+    await expect(drawer).toBeVisible();
+
+    await drawer.getByRole('combobox', { name: '김서연 구독 요금제' }).click();
+    await page.getByRole('option', { name: 'Pro ($79/mo)' }).click();
+    await drawer.getByRole('button', { name: '요금제 적용' }).click();
+
+    await expect(page.getByText('요금제를 변경했습니다.')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: '김서연' }).click();
+    const reloadedDrawer = page.getByRole('dialog', { name: '김서연 청구 상세' });
+    await expect(reloadedDrawer).toContainText('Pro');
+
+    // Restore original Enterprise plan
+    await reloadedDrawer.getByRole('combobox', { name: '김서연 구독 요금제' }).click();
+    await page.getByRole('option', { name: 'Enterprise ($490/mo)' }).click();
+    await reloadedDrawer.getByRole('button', { name: '요금제 적용' }).click();
+    await expect(reloadedDrawer).toContainText('Enterprise');
+  });
+
+  test('/settings runs CSV bulk-import wizard end-to-end', async ({ page }) => {
+    await page.goto('/settings');
+    await expect(page.getByRole('heading', { name: 'CSV 멤버 일괄 초대' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({
+      name: 'team-batch.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('name,email\n홍길동,hong@example.com\n김철수,kim@example.com\n'),
+    });
+
+    await page.getByRole('button', { name: '다음 단계' }).click();
+    await expect(page.getByText('team-batch.csv')).toBeVisible();
+
+    await page.getByRole('button', { name: '일괄 초대 실행' }).click();
+    await expect(
+      page.getByText(/team-batch\.csv.*일괄 초대 등록이 완료되었습니다\./),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText(/최근 일괄 초대: team-batch\.csv/)).toBeVisible();
+  });
 });

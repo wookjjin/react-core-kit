@@ -1,4 +1,5 @@
 import baseConfig, { createNoParentImportPattern } from './base.mjs';
+import { createJsxA11yConfig, createReactHooksConfig } from './react.mjs';
 
 const NO_PARENT_IMPORT = createNoParentImportPattern('@core/*');
 
@@ -19,6 +20,8 @@ const BASE_FORBIDDEN_PATTERNS = [
 
 export default [
   ...baseConfig,
+  createReactHooksConfig(['src/**/*.{ts,tsx}'], { enforceSetStateInEffect: true }),
+  createJsxA11yConfig(['src/**/*.tsx']),
   {
     files: ['.storybook/**/*.{ts,tsx}'],
     rules: {

@@ -1,4 +1,5 @@
 import baseConfig, { createNoParentImportPattern } from './base.mjs';
+import { createJsxA11yConfig, createReactHooksConfig } from './react.mjs';
 
 const NO_PARENT_IMPORT = createNoParentImportPattern('@headless/*');
 
@@ -16,6 +17,8 @@ const STYLE_PATTERNS = ['*.css', '*.module.css', '*.scss', '*.sass', '*.less', '
 
 export default [
   ...baseConfig,
+  createReactHooksConfig(['src/ui/**/*.{ts,tsx}']),
+  createJsxA11yConfig(['src/ui/**/*.tsx']),
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {

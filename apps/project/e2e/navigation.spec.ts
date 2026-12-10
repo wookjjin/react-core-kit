@@ -68,4 +68,17 @@ test.describe('Navigation, CommandPalette, Theme, and Health', () => {
     await page.getByRole('button', { name: '라이트 테마로 전환' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
+
+  test('renders Korean 404 boundary page and navigates back to /users', async ({ page }) => {
+    const response = await page.goto('/non-existent-route-check');
+    expect(response?.status()).toBe(404);
+
+    await expect(
+      page.getByRole('heading', { name: '페이지를 찾을 수 없습니다' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: '팀 멤버로 이동' }).click();
+    await expect(page).toHaveURL(/\/users$/);
+    await expect(page.getByRole('heading', { name: '팀 멤버' })).toBeVisible();
+  });
 });

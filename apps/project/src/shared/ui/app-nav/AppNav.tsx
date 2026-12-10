@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { CommandPalette, type CoreCommandItem } from '@repo/core/ui';
@@ -13,7 +13,11 @@ const NAV_ITEMS = [
   { href: '/demo', label: '제품 데모' },
 ] as const;
 
-type ConsoleTheme = 'light' | 'dark';
+export type ConsoleTheme = 'light' | 'dark';
+
+export interface AppNavProps {
+  initialTheme?: ConsoleTheme;
+}
 
 const THEME_STORAGE_KEY = 'core-console-theme';
 
@@ -56,32 +60,23 @@ function ThemeIcon({ theme }: { theme: ConsoleTheme }) {
   );
 }
 
-export function AppNav() {
+export function AppNav({ initialTheme = 'light' }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [theme, setTheme] = useState<ConsoleTheme>('light');
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const initial: ConsoleTheme =
-      saved === 'dark' || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = initial;
-    setTheme(initial);
-  }, []);
+  const [theme, setTheme] = useState<ConsoleTheme>(initialTheme);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: ConsoleTheme = prev === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage write errors in restricted browsing contexts.
-      }
-      return next;
-    });
-  }, []);
+    const next: ConsoleTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    document.cookie = `${THEME_STORAGE_KEY}=${next}; path=/; max-age=31536000; samesite=lax`;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors in restricted browsing contexts.
+    }
+  }, [theme]);
 
   const commandItems = useMemo<CoreCommandItem[]>(
     () => [

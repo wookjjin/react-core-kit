@@ -1,5 +1,6 @@
 import boundaries from 'eslint-plugin-boundaries';
 import baseConfig, { createNoParentImportPattern } from './base.mjs';
+import { createJsxA11yConfig, createReactHooksConfig } from './react.mjs';
 
 const NO_PARENT_IMPORT = createNoParentImportPattern('@/*');
 
@@ -17,6 +18,8 @@ const FROM_FILE_FEATURE = '{{from.file.captured.feature}}';
 export function createProjectEslintConfig({ rootPath, tsconfigPath }) {
   return [
     ...baseConfig,
+    createReactHooksConfig(['src/**/*.{ts,tsx}'], { enforceSetStateInEffect: true }),
+    createJsxA11yConfig(['src/**/*.tsx']),
     {
       files: ['src/**/*.{ts,tsx}'],
       plugins: {
@@ -243,6 +246,14 @@ export function createProjectEslintConfig({ rootPath, tsconfigPath }) {
             ],
           },
         ],
+      },
+    },
+    {
+      // Stageshow faux-UI animation kit manages imperative stage lifecycles.
+      files: ['src/features/product-demo/components/kit/**/*.{ts,tsx}'],
+      rules: {
+        'react-hooks/exhaustive-deps': 'off',
+        'react-hooks/set-state-in-effect': 'off',
       },
     },
   ];

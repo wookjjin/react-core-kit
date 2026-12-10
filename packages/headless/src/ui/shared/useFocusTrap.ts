@@ -12,13 +12,42 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
+function isElementVisible(element: HTMLElement, container: HTMLElement): boolean {
+  let current: HTMLElement | null = element;
+  while (current) {
+    if (
+      current.hasAttribute('hidden') ||
+      current.hasAttribute('inert') ||
+      current.getAttribute('aria-hidden') === 'true'
+    ) {
+      return false;
+    }
+
+    const style = window.getComputedStyle(current);
+    if (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      style.visibility === 'collapse'
+    ) {
+      return false;
+    }
+
+    if (current === container) {
+      break;
+    }
+    current = current.parentElement;
+  }
+
+  return true;
+}
+
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
   return candidates.filter(
     (element) =>
       !element.hasAttribute('disabled') &&
-      element.getAttribute('aria-hidden') !== 'true' &&
-      element.tabIndex >= 0,
+      element.tabIndex >= 0 &&
+      isElementVisible(element, container),
   );
 }
 
@@ -50,7 +79,10 @@ export function useFocusTrap({
       const preferred = initialFocusRef?.current;
       const focusables = getFocusableElements(container);
       const target =
-        preferred && container.contains(preferred) && !preferred.hasAttribute('disabled')
+        preferred &&
+        container.contains(preferred) &&
+        !preferred.hasAttribute('disabled') &&
+        isElementVisible(preferred, container)
           ? preferred
           : (focusables[0] ?? container);
       if (!container.hasAttribute('tabindex') && target === container) {
@@ -95,5 +127,5 @@ export function useFocusTrap({
         previouslyFocused.focus();
       }
     };
-  }, [active, autoFocus, containerRef, restoreFocus]);
+  }, [active, autoFocus, containerRef, initialFocusRef, restoreFocus]);
 }

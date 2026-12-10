@@ -98,9 +98,13 @@ describe('headless/ui/field', () => {
         hasDescription: true,
       });
 
+      const { htmlFor, ...labelProps } = field.getLabelProps();
+
       return (
         <div>
-          <label {...field.getLabelProps()}>이름</label>
+          <label htmlFor={htmlFor} {...labelProps}>
+            이름
+          </label>
           <input {...field.getControlProps()} />
           <p {...field.getDescriptionProps()}>실명을 입력하세요.</p>
           <p {...field.getErrorProps()}>필수 입력입니다.</p>

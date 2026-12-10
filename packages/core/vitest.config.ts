@@ -5,7 +5,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@core': path.resolve(import.meta.dirname, 'src'),
-      '@headless': path.resolve(import.meta.dirname, '../headless/src'),
     },
   },
   test: {

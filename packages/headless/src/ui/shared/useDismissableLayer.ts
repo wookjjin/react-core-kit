@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const EMPTY_IGNORE_REFS: ReadonlyArray<RefObject<HTMLElement | null>> = [];
 const activeLayerStack: symbol[] = [];
@@ -30,13 +32,13 @@ export function useDismissableLayer({
     onEscapeKeyDown,
   });
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     callbacksRef.current = {
       onDismiss,
       onPointerDownOutside,
       onEscapeKeyDown,
     };
-  });
+  }, [onDismiss, onEscapeKeyDown, onPointerDownOutside]);
 
   useEffect(() => {
     if (!enabled) return;

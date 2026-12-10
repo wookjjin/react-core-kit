@@ -28,7 +28,6 @@ const config: StorybookConfig = {
         alias: [
           ...aliasArray,
           { find: '@core', replacement: path.resolve(import.meta.dirname, '../src') },
-          { find: '@headless', replacement: path.resolve(import.meta.dirname, '../../headless/src') },
         ],
       },
     };

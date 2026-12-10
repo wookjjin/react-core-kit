@@ -105,7 +105,7 @@
     }
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && publint --pack false --strict",
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

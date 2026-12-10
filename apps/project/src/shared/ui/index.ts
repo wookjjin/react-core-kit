@@ -1,4 +1,5 @@
 export { AppNav } from './app-nav';
+export type { AppNavProps, ConsoleTheme } from './app-nav';
 
 export { AppToaster } from './app-toaster';
 export type { AppToasterProps } from './app-toaster';

@@ -17,6 +17,12 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   tsconfig: './tsconfig.build.json',
+  inputOptions: {
+    onwarn(warning, defaultHandler) {
+      if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
+      defaultHandler(warning);
+    },
+  },
   deps: {
     neverBundle: ['react', 'react-dom', 'react/jsx-runtime', /^@repo\/headless/],
   },

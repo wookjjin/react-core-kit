@@ -64,4 +64,43 @@ test.describe('User Management (/users)', () => {
     await detailDrawer.getByRole('button', { name: '닫기', exact: true }).click();
     await expect(detailDrawer).not.toBeVisible();
   });
+
+  test('changes member role, suspends via AlertDialog, and reactivates account', async ({
+    page,
+  }) => {
+    await page.goto('/users');
+    await page.getByLabel('팀 멤버 검색').fill('이도현');
+
+    const roleSelect = page.getByRole('combobox', { name: '이도현 권한' });
+    await roleSelect.click();
+    await page.getByRole('option', { name: '일반 멤버' }).click();
+    await expect(page.getByText('권한이 변경되었습니다.')).toBeVisible();
+
+    await page.reload();
+    await page.getByLabel('팀 멤버 검색').fill('이도현');
+    await expect(page.getByRole('combobox', { name: '이도현 권한' })).toContainText('일반 멤버');
+
+    // Restore original manager role
+    await page.getByRole('combobox', { name: '이도현 권한' }).click();
+    await page.getByRole('option', { name: '매니저' }).click();
+    await expect(page.getByRole('combobox', { name: '이도현 권한' })).toContainText('매니저');
+
+    // Suspend via DropdownMenu + AlertDialog
+    await page.getByRole('button', { name: '이도현 작업' }).click();
+    await page.getByRole('menuitem', { name: '계정 정지' }).click();
+
+    const alertDialog = page.getByRole('alertdialog', { name: '이도현님의 계정을 정지할까요?' });
+    await expect(alertDialog).toBeVisible();
+    await alertDialog.getByRole('button', { name: '계정 정지' }).click();
+    await expect(alertDialog).not.toBeVisible();
+
+    await expect(page.getByText('멤버 계정을 정지했습니다.')).toBeVisible();
+    await expect(page.getByText('정지', { exact: true }).first()).toBeVisible();
+
+    // Reactivate account to keep store clean across retries
+    await page.getByRole('button', { name: '이도현 작업' }).click();
+    await page.getByRole('menuitem', { name: '계정 다시 활성화' }).click();
+    await expect(page.getByText('멤버 계정을 다시 활성화했습니다.')).toBeVisible();
+    await expect(page.getByText('활성', { exact: true }).first()).toBeVisible();
+  });
 });
