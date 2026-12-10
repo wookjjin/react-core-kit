@@ -63,14 +63,14 @@
     width: var(--ss-dot);
     height: var(--ss-dot);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+    box-shadow: inset 0 0 0 0.5px var(--ss-ink-4);
   }
 
-  .ss-window__dot:nth-child(1) { background: #ff5f57; }
+  .ss-window__dot:nth-child(1) { background: var(--ss-danger); }
 
-  .ss-window__dot:nth-child(2) { background: #febc2e; }
+  .ss-window__dot:nth-child(2) { background: var(--ss-warning); }
 
-  .ss-window__dot:nth-child(3) { background: #28c840; }
+  .ss-window__dot:nth-child(3) { background: var(--ss-success); }
 
   .ss-window__url {
     flex: 1;
@@ -83,7 +83,7 @@
     /* Chrome type is the browser's, never the page's: small and quiet, whatever
        size the page inside sets */
     color: var(--ss-text-faint);
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.4;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -117,7 +117,7 @@
 
   /* lights="grey": quiet lights for any chrome */
   .ss-window[data-lights="grey"] .ss-window__dot {
-    background: rgba(186, 200, 218, 0.5);
+    background: var(--ss-ink-4);
     box-shadow: none;
   }
 
@@ -173,8 +173,8 @@
     background: rgba(255, 255, 255, 0.38);
     border-radius: 999px;
     box-shadow: inset 0 0 0 1px rgba(229, 237, 245, 0.5);
-    color: #50617a;
-    font-size: 10px;
+    color: var(--core-text-muted);
+    font-size: 12px;
   }
 
   .ss-window__lock {
@@ -201,7 +201,7 @@
     overflow: hidden;
     background: #fff;
     border-radius: 6px;
-    box-shadow: 0 3px 6px rgba(23, 23, 23, 0.06);
+    box-shadow: var(--core-shadow-sm);
   }
 
   /* chrome="card": one white card. Pale dots and a wide pale address bar,
@@ -209,7 +209,7 @@
      the long, soft shadow lifts it */
   .ss-window[data-chrome="card"] {
     background: #fff;
-    border-radius: 8px;
+    border-radius: var(--core-radius-md);
     box-shadow:
       0 50px 100px -20px rgba(50, 50, 93, 0.25),
       0 30px 60px -30px rgba(0, 0, 0, 0.3);
@@ -254,7 +254,7 @@
      as bare centered text */
   .ss-window[data-chrome="hairline"] {
     background: #fff;
-    border-radius: 8px;
+    border-radius: var(--core-radius-md);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.06),
       0 12px 28px -12px rgba(50, 50, 93, 0.2);
@@ -267,7 +267,7 @@
     padding: 0 8px;
     background: none;
     border: 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid var(--ss-line);
   }
 
   .ss-window[data-chrome="hairline"] .ss-window__lights {
@@ -291,8 +291,8 @@
     padding: 0;
     background: none;
     box-shadow: none;
-    color: #8792a2;
-    font-size: 9px;
+    color: var(--core-text-muted);
+    font-size: 12px;
   }
 
   .ss-window[data-chrome="hairline"] .ss-window__end {
@@ -327,7 +327,7 @@
     left: 50%;
     translate: -50% 0;
     color: rgba(255, 255, 255, 0.42);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -340,7 +340,7 @@
     gap: 3px;
     padding: 4px 16px 16px;
     overflow: hidden;
-    color: #9d9da6;
+    color: var(--ss-text);
     font: 11.5px/1.65 var(--ss-mono);
     font-variant-ligatures: none;
   }
@@ -360,12 +360,12 @@
      --ss-term-sigil, --ss-term-ok, --ss-term-err or --ss-term-dim on the
      window (or any parent) to match a product's accent */
   .ss-term__path {
-    color: var(--ss-term-path, #6f8ccf);
+    color: var(--ss-term-path, var(--ss-accent));
   }
 
   .ss-term__sigil {
     margin: 0 7px;
-    color: var(--ss-term-sigil, #6ee7a8);
+    color: var(--ss-term-sigil, var(--ss-success));
   }
 
   .ss-term__cmd {
@@ -373,9 +373,9 @@
   }
 
   /* Status color, sparingly: a pass, a failure, a dim aside */
-  .ss-term .ok { color: var(--ss-term-ok, #6ee7a8); }
-  .ss-term .err { color: var(--ss-term-err, #f87171); }
-  .ss-term .dim { color: var(--ss-term-dim, #63636b); }
+  .ss-term .ok { color: var(--ss-term-ok, var(--ss-success)); }
+  .ss-term .err { color: var(--ss-term-err, var(--ss-danger)); }
+  .ss-term .dim { color: var(--ss-term-dim, var(--ss-text-faint)); }
 
   .ss-term__caret {
     display: inline-block;
@@ -443,8 +443,8 @@
     min-width: 0;
     height: 30px;
     padding: 0 12px;
-    border-radius: 8px 8px 0 0;
-    font-size: 11px;
+    border-radius: var(--core-radius-sm) var(--core-radius-sm) 0 0;
+    font-size: 12px;
     color: var(--ss-text-faint);
   }
 
@@ -463,7 +463,7 @@
     flex-shrink: 0;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--core-radius-xs);
     background: var(--ss-ink-4);
   }
 
@@ -579,7 +579,7 @@
      window's 24 is the panel's 16 plus the 8 inset */
   .ss-window[data-side="floating"] {
     --ss-side-inset: 8px;
-    border-radius: 24px;
+    border-radius: var(--core-radius-lg);
     background: var(--ss-surface);
   }
 
@@ -588,7 +588,7 @@
     z-index: 1;
     margin: var(--ss-side-inset) 0 var(--ss-side-inset) var(--ss-side-inset);
     border-right: 0;
-    border-radius: 16px;
+    border-radius: var(--core-radius-md);
     box-shadow:
       0 0 0 0.5px rgba(0, 0, 0, 0.07),
       inset 0 0.5px 0 rgba(255, 255, 255, 1),

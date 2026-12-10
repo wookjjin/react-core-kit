@@ -14,8 +14,8 @@
        box holds the wider of the two lines while they swap */
     padding-block: 0.45em;
     margin-block: -0.45em;
-    -webkit-mask-image: linear-gradient(transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent);
-    mask-image: linear-gradient(transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent);
+    -webkit-mask-image: linear-gradient(transparent, var(--core-text-strong) 0.5em, var(--core-text-strong) calc(100% - 0.5em), transparent);
+    mask-image: linear-gradient(transparent, var(--core-text-strong) 0.5em, var(--core-text-strong) calc(100% - 0.5em), transparent);
     vertical-align: bottom;
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }

@@ -30,6 +30,16 @@ colors:
   overlay: "rgba(15, 23, 42, 0.45)"
   scroll-shadow: "rgba(15, 23, 42, 0.1)"
 typography:
+  display:
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1.25
+  heading:
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: 1.3
   title:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "16px"
@@ -151,6 +161,8 @@ Core Console은 매일 반복해서 쓰는 업무 도구다(impeccable 기준 **
 **Character:** OS 기본 서체를 그대로 써서 웹폰트 로딩 비용과 FOUT가 없다. 업무 도구에 맞는 중립적이고 익숙한 인상을 준다.
 
 ### Hierarchy
+- **Display** (700, 24px, 1.25): 데모 쇼케이스 히어로 제목.
+- **Heading** (700, 20px, 1.3): 모바일 히어로 제목.
 - **Title** (700, 16px, 1.3): Dialog 제목, 패널 제목.
 - **Body** (400–500, 13px, 1.4): 테이블 셀, 입력값, 버튼 라벨.
 - **Label** (600, 12.5px, 1.3): Field 라벨.

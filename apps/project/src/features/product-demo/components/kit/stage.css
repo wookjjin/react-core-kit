@@ -120,7 +120,7 @@
     text-indent: 0;
     text-transform: none;
     white-space: normal;
-    color: #000;
+    color: var(--ss-text-strong);
   }
 
   /* Orbs: a pale tile lit by a few huge, soft color orbs (Stage ground).
@@ -136,7 +136,7 @@
     z-index: -1;
     overflow: hidden;
     /* A tile: set --ss-ground-radius to 0 for one that runs to the page's edges */
-    border-radius: var(--ss-ground-radius, 20px);
+    border-radius: var(--ss-ground-radius, var(--core-radius-lg));
     background:
       radial-gradient(60% 75% at 8% 4%, color-mix(in srgb, var(--ss-orb-1) 85%, transparent), transparent 70%),
       radial-gradient(55% 70% at 96% 92%, color-mix(in srgb, var(--ss-orb-2) 80%, transparent), transparent 70%),
@@ -236,12 +236,6 @@
     --ss-shadow-satellite: 0 0 0 1px rgba(214, 232, 255, 0.8);
     --ss-shadow-ground: 0 0 0 1px rgba(214, 232, 255, 0.7);
     background-color: var(--ss-well);
-    background-image:
-      linear-gradient(rgba(214, 232, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(214, 232, 255, 0.08) 1px, transparent 1px);
-    background-size: 16px 16px;
-    /* Shift the grid so window edges sit on its lines: a 24px gutter wants 8px */
-    background-position: var(--ss-grid-x, 0) var(--ss-grid-y, 0);
   }
 
   /* Glass: frosted, translucent panels over a soft color field drawn from the
@@ -264,7 +258,7 @@
     background:
       radial-gradient(55% 65% at 12% 18%, color-mix(in srgb, var(--ss-accent) 42%, transparent), transparent 70%),
       radial-gradient(50% 60% at 88% 28%, color-mix(in srgb, var(--ss-accent-2) 38%, transparent), transparent 70%),
-      radial-gradient(60% 55% at 58% 100%, rgba(255, 168, 120, 0.42), transparent 70%),
+      radial-gradient(60% 55% at 58% 100%, color-mix(in srgb, var(--ss-warning) 35%, transparent), transparent 70%),
       var(--ss-well);
   }
 
@@ -318,14 +312,14 @@
 
   /* Edge fades. A crop must explain itself: content fades into the page
      instead of being sliced. Length via --ss-fade. */
-  .ss-fade-b { mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 64px)), transparent); }
+  .ss-fade-b { mask-image: linear-gradient(to bottom, var(--core-text-strong) calc(100% - var(--ss-fade, 64px)), transparent); }
 
-  .ss-fade-r { mask-image: linear-gradient(to right, #000 calc(100% - var(--ss-fade, 64px)), transparent); }
+  .ss-fade-r { mask-image: linear-gradient(to right, var(--core-text-strong) calc(100% - var(--ss-fade, 64px)), transparent); }
 
   .ss-fade-br {
     mask-image:
-      linear-gradient(to bottom, #000 calc(100% - var(--ss-fade, 64px)), transparent),
-      linear-gradient(to right, #000 calc(100% - var(--ss-fade, 64px)), transparent);
+      linear-gradient(to bottom, var(--core-text-strong) calc(100% - var(--ss-fade, 64px)), transparent),
+      linear-gradient(to right, var(--core-text-strong) calc(100% - var(--ss-fade, 64px)), transparent);
     mask-composite: intersect;
   }
 
