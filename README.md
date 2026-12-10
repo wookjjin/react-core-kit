@@ -4,6 +4,8 @@
 
 Headless UI 엔진과 순수 HTTP 클라이언트를 최하위 코어(`@repo/headless`)로 분리하고, 기본 디자인 시스템(`@repo/core`)과 Next.js App Router 기반 **Core Console**(`@repo/project`)이 독립적으로 조합되는 3계층 모노레포입니다.
 
+> 기술 아키텍처 상세 및 Mermaid 구성도는 [ARCHITECTURE.md](./ARCHITECTURE.md)를 참고하세요.
+
 ## 라이브 데모
 
 | 대상 | 채널 | 링크 |
