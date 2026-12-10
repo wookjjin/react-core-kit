@@ -6,8 +6,8 @@ export type { Act, Script } from './act';
 export type { Layout, Theme, Palette, Fidelity } from './looks';
 export type { Point, Rect, Target } from './measure';
 
-export { Window } from './window';
-export type { WindowProps } from './window';
+export { Window, Bar, Text } from './window';
+export type { WindowProps, BarProps, TextProps } from './window';
 
 export { Popover } from './motion/Popover';
 export type { PopoverOrigin } from './motion/Popover';
