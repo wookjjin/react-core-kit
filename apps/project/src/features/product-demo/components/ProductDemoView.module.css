@@ -77,20 +77,16 @@
 }
 
 .stageFrame {
-  padding: 24px;
+  padding: 0;
   border: 1px solid var(--core-border);
   border-radius: var(--core-radius-lg);
-  background-color: var(--core-chrome);
+  background: transparent;
   overflow: hidden;
 }
 
 @media (max-width: 480px) {
   .title {
     font-size: 20px;
-  }
-
-  .stageFrame {
-    padding: 12px;
   }
 }
 
