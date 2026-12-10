@@ -2,15 +2,22 @@ import 'server-only';
 
 import { cookies, headers } from 'next/headers';
 import { HttpClient } from '@repo/headless/http';
+import { resolveServerApiBaseUrl } from '@/shared/lib';
 
 /** Creates an isolated per-request HttpClient for Server Components (prevents token leakage). */
 export async function getServerRequest(): Promise<HttpClient> {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
 
-  const envBaseUrl = process.env.API_BASE_URL;
-  const host = headerStore.get('host');
-  const proto = headerStore.get('x-forwarded-proto') ?? 'http';
-  const baseUrl = envBaseUrl ?? (host ? `${proto}://${host}/api` : 'http://127.0.0.1:3000/api');
+  const baseUrl = resolveServerApiBaseUrl({
+    envBaseUrl: process.env.API_BASE_URL,
+    requestHost: headerStore.get('host'),
+    forwardedProto: headerStore.get('x-forwarded-proto'),
+    allowedHosts: process.env.ALLOWED_INTERNAL_HOSTS,
+    vercelProductionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    vercelBranchUrl: process.env.VERCEL_BRANCH_URL,
+    vercelUrl: process.env.VERCEL_URL,
+    port: process.env.PORT,
+  });
 
   const accessToken = cookieStore.get('access_token')?.value;
   const cookieHeader = cookieStore.toString();

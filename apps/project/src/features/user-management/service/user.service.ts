@@ -20,6 +20,9 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 const VALID_ROLES = new Set<UserRole>(['admin', 'manager', 'member']);
 const VALID_STATUSES = new Set<UserStatus>(['active', 'invited', 'suspended']);
+const MAX_USER_NAME_LENGTH = 80;
+const MAX_EMAIL_LENGTH = 254;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function extractHttpError(
   error: unknown,
@@ -87,7 +90,18 @@ export function createUserService(http: HttpClientInterface) {
       if (!trimmedName) {
         return { ok: false, errorCode: 'INVALID_NAME', message: '이름을 입력해 주세요.' };
       }
-      if (!normalizedEmail.includes('@')) {
+      if (trimmedName.length > MAX_USER_NAME_LENGTH) {
+        return {
+          ok: false,
+          errorCode: 'INVALID_NAME',
+          message: `이름은 ${MAX_USER_NAME_LENGTH}자 이하로 입력해 주세요.`,
+        };
+      }
+      if (
+        !normalizedEmail ||
+        normalizedEmail.length > MAX_EMAIL_LENGTH ||
+        !EMAIL_PATTERN.test(normalizedEmail)
+      ) {
         return {
           ok: false,
           errorCode: 'INVALID_EMAIL',

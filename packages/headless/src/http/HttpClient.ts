@@ -41,19 +41,31 @@ function buildUrl(baseUrl: string, path: string, params?: Record<string, QueryPa
   return `${resolved}${separator}${query}`;
 }
 
-async function parseResponseBody(response: Response): Promise<unknown> {
+interface ParsedResponseBody {
+  body: unknown;
+  parseError?: unknown;
+}
+
+async function parseResponseBody(response: Response): Promise<ParsedResponseBody> {
   if (response.status === 204 || response.status === 205) {
-    return undefined;
+    return { body: undefined };
   }
 
-  const contentType = response.headers.get('content-type') ?? '';
-  if (contentType.includes('application/json')) {
+  const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+  if (contentType.includes('application/json') || contentType.includes('+json')) {
     const text = await response.text();
-    return text ? JSON.parse(text) : undefined;
+    if (!text) {
+      return { body: undefined };
+    }
+    try {
+      return { body: JSON.parse(text) };
+    } catch (error) {
+      return { body: text, parseError: error };
+    }
   }
 
   const text = await response.text();
-  return text || undefined;
+  return { body: text || undefined };
 }
 
 /** Pure fetch-based HTTP client with interceptors and per-request cloning via extend(). */
@@ -158,12 +170,22 @@ export class HttpClient implements HttpClientInterface {
         response = await interceptor(response);
       }
 
-      const body = await parseResponseBody(response);
+      const { body, parseError } = await parseResponseBody(response);
 
       if (!response.ok) {
         throw new HttpError({
           status: response.status,
           statusText: response.statusText,
+          url: resolvedRequest.url,
+          body,
+        });
+      }
+
+      if (parseError) {
+        throw new HttpError({
+          message: `Invalid JSON response (${response.status} ${response.statusText || 'OK'}): ${resolvedRequest.url}`,
+          status: response.status,
+          statusText: response.statusText || 'Invalid JSON',
           url: resolvedRequest.url,
           body,
         });

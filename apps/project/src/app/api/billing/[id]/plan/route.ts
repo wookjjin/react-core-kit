@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseJsonBody } from '@/app/api/_lib/request';
 import { updateMockBillingPlan, type MockBillingPlan } from '@/app/api/_mock/billingStore';
 
 const ALLOWED_PLANS = new Set<MockBillingPlan>(['Starter', 'Pro', 'Enterprise']);
@@ -8,7 +9,12 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const payload = (await request.json()) as { plan?: unknown };
+  const parsed = await parseJsonBody(request);
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+
+  const payload = parsed.data;
 
   if (typeof payload.plan !== 'string' || !ALLOWED_PLANS.has(payload.plan as MockBillingPlan)) {
     return NextResponse.json(

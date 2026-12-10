@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseJsonBody } from '@/app/api/_lib/request';
 import {
   ALLOWED_WORKSPACE_TEAMS,
   getMockWorkspaceSettings,
@@ -11,11 +12,12 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const payload = (await request.json()) as {
-    seatLimit?: unknown;
-    alertThresholdPct?: unknown;
-    defaultTeams?: unknown;
-  };
+  const parsed = await parseJsonBody(request);
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+
+  const payload = parsed.data;
 
   const seatLimit = payload.seatLimit;
   const alertThresholdPct = payload.alertThresholdPct;

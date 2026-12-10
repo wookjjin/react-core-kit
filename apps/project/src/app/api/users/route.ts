@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
+  isValidEmail,
+  MAX_USER_NAME_LENGTH,
+  parseJsonBody,
+} from '@/app/api/_lib/request';
+import {
   createMockUser,
   findMockUserByEmail,
   listMockUsers,
@@ -13,12 +18,12 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const payload = (await request.json()) as {
-    name?: unknown;
-    email?: unknown;
-    role?: unknown;
-  };
+  const parsed = await parseJsonBody(request);
+  if (!parsed.ok) {
+    return parsed.response;
+  }
 
+  const payload = parsed.data;
   const name = typeof payload.name === 'string' ? payload.name.trim() : '';
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   const role = payload.role;
@@ -26,7 +31,13 @@ export async function POST(request: Request) {
   if (!name) {
     return NextResponse.json({ code: 'INVALID_NAME', message: '이름을 입력해 주세요.' }, { status: 400 });
   }
-  if (!email.includes('@')) {
+  if (name.length > MAX_USER_NAME_LENGTH) {
+    return NextResponse.json(
+      { code: 'INVALID_NAME', message: `이름은 ${MAX_USER_NAME_LENGTH}자 이하로 입력해 주세요.` },
+      { status: 400 },
+    );
+  }
+  if (!isValidEmail(email)) {
     return NextResponse.json(
       { code: 'INVALID_EMAIL', message: '올바른 이메일 주소를 입력해 주세요.' },
       { status: 400 },

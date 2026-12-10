@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseJsonBody } from '@/app/api/_lib/request';
 import { updateMockUserStatus, type MockUserRecord } from '@/app/api/_mock/usersStore';
 
 const ALLOWED_STATUSES = new Set<MockUserRecord['status']>(['active', 'invited', 'suspended']);
@@ -8,7 +9,12 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const payload = (await request.json()) as { status?: unknown };
+  const parsed = await parseJsonBody(request);
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+
+  const payload = parsed.data;
 
   if (
     typeof payload.status !== 'string' ||

@@ -93,4 +93,53 @@ describe('HttpClient', () => {
       expect(error).toBeInstanceOf(HttpError);
     }
   });
+
+  it('wraps malformed JSON responses in HttpError instead of throwing raw SyntaxError', async () => {
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('<html>Bad Gateway</html>', {
+          status: 502,
+          statusText: 'Bad Gateway',
+          headers: { 'content-type': 'application/json; charset=utf-8' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response('{"broken":', {
+          status: 200,
+          statusText: 'OK',
+          headers: { 'content-type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ code: 'VALIDATION_FAILED', title: 'Unprocessable' }), {
+          status: 422,
+          statusText: 'Unprocessable Entity',
+          headers: { 'content-type': 'application/problem+json' },
+        }),
+      );
+
+    const client = new HttpClient({
+      baseUrl: 'https://api.example.com',
+      fetchImpl: mockFetch,
+    });
+
+    await expect(client.get('/gateway-error')).rejects.toMatchObject({
+      name: 'HttpError',
+      status: 502,
+      body: '<html>Bad Gateway</html>',
+    });
+
+    await expect(client.get('/broken-200')).rejects.toMatchObject({
+      name: 'HttpError',
+      status: 200,
+      body: '{"broken":',
+    });
+
+    await expect(client.post('/validate', {})).rejects.toMatchObject({
+      name: 'HttpError',
+      status: 422,
+      body: { code: 'VALIDATION_FAILED', title: 'Unprocessable' },
+    });
+  });
 });
