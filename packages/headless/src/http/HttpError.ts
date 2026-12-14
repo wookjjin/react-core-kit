@@ -4,6 +4,7 @@ export class HttpError extends Error {
   readonly statusText: string;
   readonly url: string;
   readonly body: unknown;
+  readonly headers?: Headers;
 
   constructor(params: {
     message?: string;
@@ -11,6 +12,7 @@ export class HttpError extends Error {
     statusText: string;
     url: string;
     body: unknown;
+    headers?: Headers;
   }) {
     super(params.message ?? `HTTP ${params.status} ${params.statusText} (${params.url})`);
     this.name = 'HttpError';
@@ -18,5 +20,6 @@ export class HttpError extends Error {
     this.statusText = params.statusText;
     this.url = params.url;
     this.body = params.body;
+    this.headers = params.headers;
   }
 }

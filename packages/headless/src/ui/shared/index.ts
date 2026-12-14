@@ -21,3 +21,13 @@ export type { SlotProps } from './Slot';
 
 export { Portal } from './Portal';
 export type { PortalProps } from './Portal';
+
+export { computeFloatingPosition, useFloatingPosition } from './useFloatingPosition';
+export type {
+  ComputeFloatingPositionParams,
+  FloatingAlign,
+  FloatingCoords,
+  FloatingSide,
+  UseFloatingPositionOptions,
+  UseFloatingPositionReturn,
+} from './useFloatingPosition';

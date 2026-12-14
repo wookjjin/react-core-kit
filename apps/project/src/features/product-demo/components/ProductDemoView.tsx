@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Button, Tabs, type CoreTabItem } from '@repo/core/ui';
 import { RolePermissionDemo } from './RolePermissionDemo';
+import { SseLiveStreamDemo } from './SseLiveStreamDemo';
 import type { Theme } from './kit';
 import styles from './ProductDemoView.module.css';
 
@@ -52,6 +53,7 @@ export function ProductDemoView() {
       <div className={styles.stageFrame}>
         <RolePermissionDemo key={replayKey} theme={theme} />
       </div>
+      <SseLiveStreamDemo />
     </section>
   );
 }

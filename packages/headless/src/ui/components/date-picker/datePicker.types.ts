@@ -3,9 +3,16 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, RefObject } from 'react';
 import type { PortalProps } from '@headless/ui/shared/Portal';
 import type { PopoverAlign, PopoverSide } from '@headless/ui/components/popover/popover.types';
-import type { CalendarCell, DateRange } from './calendarUtils';
+import type { CalendarCell, DateRange, WeekdayLabelsTuple } from './calendarUtils';
 
 export type DatePickerMode = 'single' | 'range';
+
+export interface DatePickerLabels {
+  prevMonth?: string;
+  nextMonth?: string;
+  weekdays?: WeekdayLabelsTuple;
+  formatTitle?: (viewYear: number, viewMonth: number) => string;
+}
 
 export interface CalendarGridCell extends CalendarCell {
   isSelected: boolean;
@@ -33,6 +40,8 @@ export interface UseDatePickerOptions {
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
   closeOnSelect?: boolean;
+  locale?: string;
+  labels?: DatePickerLabels;
 }
 
 export interface UseDatePickerReturn {
@@ -91,6 +100,8 @@ export interface DatePickerRootProps {
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
   closeOnSelect?: boolean;
+  locale?: string;
+  labels?: DatePickerLabels;
 }
 
 export interface DatePickerTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {

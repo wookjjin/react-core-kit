@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -23,8 +22,8 @@ import { composeRefs } from '@headless/ui/shared/composeRefs';
 import { createStrictContext } from '@headless/ui/shared/createStrictContext';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
 import { useDismissableLayer } from '@headless/ui/shared/useDismissableLayer';
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
 import { useOptionalFieldContext } from '@headless/ui/components/field/Field';
-import { computePopoverCoords } from '@headless/ui/components/popover/usePopover';
 import type {
   ComboboxContentProps,
   ComboboxEmptyProps,
@@ -35,9 +34,6 @@ import type {
   ComboboxRootProps,
   ComboboxTriggerProps,
 } from './combobox.types';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const defaultComboboxFilter: ComboboxFilterFn = (label, query, value) => {
   const normalized = query.trim().toLowerCase();
@@ -444,13 +440,6 @@ function ComboboxPortal({ children, container, disabled }: ComboboxPortalProps) 
   );
 }
 
-interface PopperCoords {
-  top: number;
-  left: number;
-  minWidth: number;
-  side: 'top' | 'bottom';
-}
-
 function ComboboxContent({
   asChild = false,
   position = 'inline',
@@ -461,50 +450,16 @@ function ComboboxContent({
   ...props
 }: ComboboxContentProps) {
   const ctx = useComboboxContext('Combobox.Content');
-  const [coords, setCoords] = useState<PopperCoords>({
-    top: 0,
-    left: 0,
-    minWidth: 0,
+  const coords = useFloatingPosition({
+    enabled: ctx.open && position === 'popper',
+    anchorRef: ctx.containerRef,
+    fallbackAnchorRef: ctx.inputRef,
+    contentRef: ctx.contentRef,
     side: 'bottom',
+    align,
+    sideOffset,
+    matchAnchorWidth: true,
   });
-
-  useIsomorphicLayoutEffect(() => {
-    if (!ctx.open || position !== 'popper') return;
-
-    const updatePosition = () => {
-      const anchorEl = ctx.containerRef.current ?? ctx.inputRef.current;
-      if (!anchorEl) return;
-
-      const anchorRect = anchorEl.getBoundingClientRect();
-      const contentEl = ctx.contentRef.current;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-      const contentWidth = contentEl?.offsetWidth ?? anchorRect.width;
-
-      const computed = computePopoverCoords({
-        triggerRect: anchorRect,
-        contentWidth,
-        contentHeight,
-        preferredSide: 'bottom',
-        align,
-        sideOffset,
-      });
-
-      setCoords({
-        top: computed.top,
-        left: computed.left,
-        minWidth: anchorRect.width,
-        side: computed.side === 'top' ? 'top' : 'bottom',
-      });
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
-    };
-  }, [align, ctx.containerRef, ctx.inputRef, ctx.open, ctx.contentRef, ctx.visibleItems.length, position, sideOffset]);
 
   if (!ctx.open) {
     return null;
@@ -512,12 +467,7 @@ function ComboboxContent({
 
   const positionStyle: CSSProperties =
     position === 'popper'
-      ? {
-          position: 'fixed',
-          top: coords.top,
-          left: coords.left,
-          minWidth: coords.minWidth,
-        }
+      ? coords.style
       : {
           position: 'absolute',
           top: '100%',

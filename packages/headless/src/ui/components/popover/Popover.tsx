@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, RefObject } from 'react';
 import { Portal } from '@headless/ui/shared/Portal';
 import { Slot } from '@headless/ui/shared/Slot';
@@ -9,18 +9,14 @@ import { composeRefs } from '@headless/ui/shared/composeRefs';
 import { createStrictContext } from '@headless/ui/shared/createStrictContext';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
 import { useDismissableLayer } from '@headless/ui/shared/useDismissableLayer';
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
 import type {
   PopoverCloseProps,
   PopoverContentProps,
   PopoverPortalProps,
   PopoverRootProps,
-  PopoverSide,
   PopoverTriggerProps,
 } from './popover.types';
-import { computePopoverCoords } from './usePopover';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface PopoverContextValue {
   contentId: string;
@@ -109,11 +105,6 @@ function PopoverContent({
 }: PopoverContentProps) {
   const ctx = usePopoverContext('Popover.Content');
   const ignoreRefs = useMemo(() => [ctx.triggerRef], [ctx.triggerRef]);
-  const [coords, setCoords] = useState<{ top: number; left: number; side: PopoverSide }>({
-    top: 0,
-    left: 8,
-    side,
-  });
 
   useDismissableLayer({
     enabled: ctx.open,
@@ -122,46 +113,21 @@ function PopoverContent({
     onDismiss: () => ctx.setOpen(false),
   });
 
-  useIsomorphicLayoutEffect(() => {
-    if (!ctx.open) return;
-
-    const updatePosition = () => {
-      const triggerEl = ctx.triggerRef.current;
-      if (!triggerEl) return;
-      const triggerRect = triggerEl.getBoundingClientRect();
-      const contentEl = ctx.contentRef.current;
-      const contentWidth = contentEl?.offsetWidth ?? 0;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-
-      setCoords(
-        computePopoverCoords({
-          triggerRect,
-          contentWidth,
-          contentHeight,
-          preferredSide: side,
-          align,
-          sideOffset,
-        }),
-      );
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, { capture: true });
-    };
-  }, [align, ctx.contentRef, ctx.open, ctx.triggerRef, side, sideOffset]);
+  const coords = useFloatingPosition({
+    enabled: ctx.open,
+    anchorRef: ctx.triggerRef,
+    contentRef: ctx.contentRef,
+    side,
+    align,
+    sideOffset,
+  });
 
   if (!ctx.open) {
     return null;
   }
 
   const mergedStyle: CSSProperties = {
-    position: 'fixed',
-    top: coords.top,
-    left: coords.left,
+    ...coords.style,
     ...style,
   };
 

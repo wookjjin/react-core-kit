@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
   Dispatch,
@@ -17,7 +17,7 @@ import { composeRefs } from '@headless/ui/shared/composeRefs';
 import { createStrictContext } from '@headless/ui/shared/createStrictContext';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
 import { useDismissableLayer } from '@headless/ui/shared/useDismissableLayer';
-import { computePopoverCoords } from '@headless/ui/components/popover/usePopover';
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
 import type {
   DropdownMenuContentProps,
   DropdownMenuItemProps,
@@ -25,12 +25,8 @@ import type {
   DropdownMenuRootProps,
   DropdownMenuSelectEvent,
   DropdownMenuSeparatorProps,
-  DropdownMenuSide,
   DropdownMenuTriggerProps,
 } from './dropdownMenu.types';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface RegisteredMenuItem {
   id: string;
@@ -205,11 +201,6 @@ function DropdownMenuContent({
 }: DropdownMenuContentProps) {
   const ctx = useDropdownMenuContext('DropdownMenu.Content');
   const ignoreRefs = useMemo(() => [ctx.triggerRef], [ctx.triggerRef]);
-  const [coords, setCoords] = useState<{ top: number; left: number; side: DropdownMenuSide }>({
-    top: 0,
-    left: 8,
-    side,
-  });
 
   useDismissableLayer({
     enabled: ctx.open,
@@ -224,38 +215,14 @@ function DropdownMenuContent({
     },
   });
 
-  useIsomorphicLayoutEffect(() => {
-    if (!ctx.open) return;
-
-    const updatePosition = () => {
-      const triggerEl = ctx.triggerRef.current;
-      if (!triggerEl) return;
-      const triggerRect = triggerEl.getBoundingClientRect();
-      const contentEl = ctx.contentRef.current;
-      const contentWidth = contentEl?.offsetWidth ?? 0;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-
-      setCoords(
-        computePopoverCoords({
-          triggerRect,
-          contentWidth,
-          contentHeight,
-          preferredSide: side,
-          align,
-          sideOffset,
-        }),
-      );
-    };
-
-    updatePosition();
-
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, { capture: true });
-    };
-  }, [align, ctx.contentRef, ctx.open, ctx.triggerRef, side, sideOffset]);
+  const coords = useFloatingPosition({
+    enabled: ctx.open,
+    anchorRef: ctx.triggerRef,
+    contentRef: ctx.contentRef,
+    side,
+    align,
+    sideOffset,
+  });
 
   const { open: menuOpen, focusFirstOnOpenRef, getEnabledItems, contentRef } = ctx;
 
