@@ -32,7 +32,7 @@
 .primary {
   border-color: transparent;
   background-color: var(--core-primary-soft);
-  color: var(--core-primary);
+  color: var(--core-info-text);
 }
 
 .success {

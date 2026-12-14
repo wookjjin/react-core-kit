@@ -1,29 +1,28 @@
 import { NextResponse } from 'next/server';
-import { parseJsonBody } from '@/app/api/_lib/request';
-import { updateMockBillingPlan, type MockBillingPlan } from '@/app/api/_mock/billingStore';
-
-const ALLOWED_PLANS = new Set<MockBillingPlan>(['Starter', 'Pro', 'Enterprise']);
+import { requireRole } from '@/app/api/_lib/auth';
+import { billingRepository } from '@/app/api/_lib/repositories';
+import { parseValidatedBody } from '@/app/api/_lib/request';
+import { updateBillingPlanSchema } from '@/app/api/_lib/schemas';
 
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const auth = requireRole(request, ['admin']);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { id } = await context.params;
-  const parsed = await parseJsonBody(request);
+  const parsed = await parseValidatedBody(request, updateBillingPlanSchema, (issue) => ({
+    code: 'INVALID_PLAN',
+    message: issue.message,
+  }));
   if (!parsed.ok) {
     return parsed.response;
   }
 
-  const payload = parsed.data;
-
-  if (typeof payload.plan !== 'string' || !ALLOWED_PLANS.has(payload.plan as MockBillingPlan)) {
-    return NextResponse.json(
-      { code: 'INVALID_PLAN', message: '올바른 요금제를 선택해 주세요.' },
-      { status: 400 },
-    );
-  }
-
-  const updated = updateMockBillingPlan(id, payload.plan as MockBillingPlan);
+  const updated = await billingRepository.updatePlan(id, parsed.data.plan);
   if (!updated) {
     return NextResponse.json(
       { code: 'ACCOUNT_NOT_FOUND', message: '청구 계정을 찾을 수 없습니다.' },

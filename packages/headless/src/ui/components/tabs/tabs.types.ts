@@ -36,7 +36,7 @@ export interface UseTabsReturn {
     role: 'tab';
     id: string;
     'aria-selected': boolean;
-    'aria-controls': string;
+    'aria-controls'?: string;
     tabIndex: number;
     'data-state': 'active' | 'inactive';
     'data-orientation': TabsOrientation;

@@ -105,7 +105,11 @@ export function useFileUpload({
       'aria-disabled': disabled ? (true as const) : undefined,
       'aria-invalid': invalid ? (true as const) : undefined,
       'aria-labelledby':
-        userProps['aria-labelledby'] ?? (userProps['aria-label'] ? undefined : field?.labelId),
+        'aria-labelledby' in userProps
+          ? userProps['aria-labelledby']
+          : userProps['aria-label']
+            ? undefined
+            : field?.labelId,
       'aria-describedby': userProps['aria-describedby'] ?? field?.describedBy,
       'data-dragging': isDragging ? ('' as const) : undefined,
       'data-disabled': disabled ? ('' as const) : undefined,

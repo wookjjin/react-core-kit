@@ -45,8 +45,16 @@ const PAYMENT_STATUS_BADGE: Record<
 
 const PAGE_SIZE = 5;
 
-/** Client Page exception pattern: heavy-interaction screen uses only hooks/ and UI components. */
-export function BillingManagementPage() {
+export interface BillingManagementViewProps {
+  initialAccounts: BillingAccount[];
+  initialError?: string | null;
+}
+
+/** Client interactive view hydrated with SSR initial billing accounts. */
+export function BillingManagementView({
+  initialAccounts,
+  initialError = null,
+}: BillingManagementViewProps) {
   const {
     allAccounts,
     accounts,
@@ -62,7 +70,7 @@ export function BillingManagementPage() {
     error,
     reload,
     changePlan,
-  } = useBillingManagement();
+  } = useBillingManagement(initialAccounts, initialError);
 
   const { toast } = useToast();
   const [currentPage, setCurrentPage] = useState(1);

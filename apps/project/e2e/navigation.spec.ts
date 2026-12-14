@@ -38,7 +38,7 @@ test.describe('Navigation, CommandPalette, Theme, and Health', () => {
       page.getByRole('heading', { name: '클릭 몇 번으로 끝나는 팀 권한 관리' }),
     ).toBeVisible();
 
-    await page.getByRole('button', { name: '빠른 명령 검색 열기' }).click();
+    await page.getByRole('button', { name: '빠른 이동' }).click();
     const paletteDialog = page.getByRole('dialog');
     await expect(paletteDialog).toBeVisible();
 

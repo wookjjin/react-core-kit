@@ -162,11 +162,11 @@ export function AppNav({ initialTheme = 'light' }: AppNavProps) {
         <button
           type="button"
           className={styles.cmdBtn}
-          aria-label="빠른 명령 검색 열기"
+          title="빠른 명령 검색 열기 (⌘K)"
           onClick={() => setPaletteOpen(true)}
         >
           <span>빠른 이동</span>
-          <kbd className={styles.cmdKbd}>⌘K</kbd>
+          <kbd className={styles.cmdKbd} aria-hidden="true">⌘K</kbd>
         </button>
       </div>
       <CommandPalette

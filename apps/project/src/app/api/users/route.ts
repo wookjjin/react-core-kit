@@ -1,65 +1,41 @@
 import { NextResponse } from 'next/server';
-import {
-  isValidEmail,
-  MAX_USER_NAME_LENGTH,
-  parseJsonBody,
-} from '@/app/api/_lib/request';
-import {
-  createMockUser,
-  findMockUserByEmail,
-  listMockUsers,
-  type MockUserRecord,
-} from '@/app/api/_mock/usersStore';
-
-const ALLOWED_ROLES = new Set<MockUserRecord['role']>(['admin', 'manager', 'member']);
+import { requireRole } from '@/app/api/_lib/auth';
+import { userRepository } from '@/app/api/_lib/repositories';
+import { parseValidatedBody } from '@/app/api/_lib/request';
+import { createUserSchema } from '@/app/api/_lib/schemas';
 
 export async function GET() {
-  return NextResponse.json(listMockUsers());
+  return NextResponse.json(await userRepository.list());
 }
 
 export async function POST(request: Request) {
-  const parsed = await parseJsonBody(request);
+  const auth = requireRole(request, ['admin', 'manager']);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  const parsed = await parseValidatedBody(request, createUserSchema, (issue) => {
+    const field = issue.path[0];
+    if (field === 'name') {
+      return { code: 'INVALID_NAME', message: issue.message };
+    }
+    if (field === 'email') {
+      return { code: 'INVALID_EMAIL', message: issue.message };
+    }
+    return { code: 'INVALID_ROLE', message: issue.message };
+  });
   if (!parsed.ok) {
     return parsed.response;
   }
 
-  const payload = parsed.data;
-  const name = typeof payload.name === 'string' ? payload.name.trim() : '';
-  const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
-  const role = payload.role;
-
-  if (!name) {
-    return NextResponse.json({ code: 'INVALID_NAME', message: '이름을 입력해 주세요.' }, { status: 400 });
-  }
-  if (name.length > MAX_USER_NAME_LENGTH) {
-    return NextResponse.json(
-      { code: 'INVALID_NAME', message: `이름은 ${MAX_USER_NAME_LENGTH}자 이하로 입력해 주세요.` },
-      { status: 400 },
-    );
-  }
-  if (!isValidEmail(email)) {
-    return NextResponse.json(
-      { code: 'INVALID_EMAIL', message: '올바른 이메일 주소를 입력해 주세요.' },
-      { status: 400 },
-    );
-  }
-  if (typeof role !== 'string' || !ALLOWED_ROLES.has(role as MockUserRecord['role'])) {
-    return NextResponse.json(
-      { code: 'INVALID_ROLE', message: '올바른 역할을 선택해 주세요.' },
-      { status: 400 },
-    );
-  }
-  if (findMockUserByEmail(email)) {
+  const { name, email, role } = parsed.data;
+  if (await userRepository.findByEmail(email)) {
     return NextResponse.json(
       { code: 'DUPLICATE_EMAIL', message: '이미 등록된 이메일 주소입니다.' },
       { status: 409 },
     );
   }
 
-  const created = createMockUser({
-    name,
-    email,
-    role: role as MockUserRecord['role'],
-  });
+  const created = await userRepository.create({ name, email, role });
   return NextResponse.json(created, { status: 201 });
 }

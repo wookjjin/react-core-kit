@@ -69,6 +69,7 @@ export function Tabs({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
+            {...(item.content === undefined ? { 'aria-controls': undefined } : {})}
             className={styles.trigger}
           >
             {item.label}
