@@ -12,6 +12,7 @@ import type {
   DatePickerContentProps,
   DatePickerGridProps,
   DatePickerHeaderProps,
+  DatePickerLabels,
   DatePickerNavButtonProps,
   DatePickerPortalProps,
   DatePickerRootProps,
@@ -19,6 +20,7 @@ import type {
   DatePickerTriggerProps,
   UseDatePickerReturn,
 } from './datePicker.types';
+import { formatCalendarTitle, getLocaleWeekdays } from './calendarUtils';
 import { useDatePicker } from './useDatePicker';
 
 const DEFAULT_WEEKDAYS_SUN = ['일', '월', '화', '수', '목', '금', '토'];
@@ -27,6 +29,8 @@ const DEFAULT_WEEKDAYS_MON = ['월', '화', '수', '목', '금', '토', '일'];
 interface DatePickerContextValue extends UseDatePickerReturn {
   disabled: boolean;
   weekStartsOn: 0 | 1;
+  locale?: string;
+  labels?: DatePickerLabels;
 }
 
 const [DatePickerProvider, useDatePickerContext] =
@@ -50,6 +54,8 @@ function DatePickerRoot({
   onOpenChange,
   disabled: disabledProp = false,
   closeOnSelect = true,
+  locale,
+  labels,
 }: DatePickerRootProps) {
   const field = useOptionalFieldContext();
   const disabled = Boolean(disabledProp || field?.disabled);
@@ -78,8 +84,10 @@ function DatePickerRoot({
       ...state,
       disabled,
       weekStartsOn,
+      locale,
+      labels,
     }),
-    [disabled, state, weekStartsOn],
+    [disabled, labels, locale, state, weekStartsOn],
   );
 
   return (
@@ -159,10 +167,10 @@ function DatePickerPrevButton({
   children,
   ...props
 }: DatePickerNavButtonProps) {
-  const { goToPrevMonth } = useDatePickerContext('DatePicker.PrevButton');
+  const { goToPrevMonth, labels } = useDatePickerContext('DatePicker.PrevButton');
 
   const btnProps = {
-    'aria-label': 'Previous month',
+    'aria-label': labels?.prevMonth ?? 'Previous month',
     ...props,
     type: 'button' as const,
     onClick: composeEventHandlers(onClick, () => {
@@ -183,10 +191,10 @@ function DatePickerNextButton({
   children,
   ...props
 }: DatePickerNavButtonProps) {
-  const { goToNextMonth } = useDatePickerContext('DatePicker.NextButton');
+  const { goToNextMonth, labels } = useDatePickerContext('DatePicker.NextButton');
 
   const btnProps = {
-    'aria-label': 'Next month',
+    'aria-label': labels?.nextMonth ?? 'Next month',
     ...props,
     type: 'button' as const,
     onClick: composeEventHandlers(onClick, () => {
@@ -202,20 +210,38 @@ function DatePickerNextButton({
 }
 
 function DatePickerTitle({ children, ...props }: DatePickerTitleProps) {
-  const { viewYear, viewMonth } = useDatePickerContext('DatePicker.Title');
+  const { viewYear, viewMonth, locale, labels } = useDatePickerContext('DatePicker.Title');
+  const resolvedTitle =
+    labels?.formatTitle?.(viewYear, viewMonth) ??
+    formatCalendarTitle(viewYear, viewMonth, locale);
+
   return (
     <span aria-live="polite" {...props}>
-      {children ?? `${viewYear}년 ${viewMonth}월`}
+      {children ?? resolvedTitle}
     </span>
   );
 }
 
 function DatePickerGrid({ weekdayLabels, renderCell, ...props }: DatePickerGridProps) {
-  const { weeks, weekStartsOn, gridRef, getGridProps, getDayButtonProps, registerDayButton } =
-    useDatePickerContext('DatePicker.Grid');
+  const {
+    weeks,
+    weekStartsOn,
+    locale,
+    labels: rootLabels,
+    gridRef,
+    getGridProps,
+    getDayButtonProps,
+    registerDayButton,
+  } = useDatePickerContext('DatePicker.Grid');
 
   const labels =
-    weekdayLabels ?? (weekStartsOn === 1 ? DEFAULT_WEEKDAYS_MON : DEFAULT_WEEKDAYS_SUN);
+    weekdayLabels ??
+    rootLabels?.weekdays ??
+    (locale
+      ? getLocaleWeekdays(locale, weekStartsOn)
+      : weekStartsOn === 1
+        ? DEFAULT_WEEKDAYS_MON
+        : DEFAULT_WEEKDAYS_SUN);
   const gridProps = getGridProps(props);
 
   return (

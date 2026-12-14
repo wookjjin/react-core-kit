@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, Ref, RefObject } from 'react';
 import { Portal } from '@headless/ui/shared/Portal';
 import { Slot } from '@headless/ui/shared/Slot';
@@ -8,17 +8,13 @@ import { composeEventHandlers } from '@headless/ui/shared/composeEventHandlers';
 import { composeRefs } from '@headless/ui/shared/composeRefs';
 import { createStrictContext } from '@headless/ui/shared/createStrictContext';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
-import { computePopoverCoords } from '@headless/ui/components/popover/usePopover';
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
 import type {
   TooltipContentProps,
   TooltipPortalProps,
   TooltipRootProps,
-  TooltipSide,
   TooltipTriggerProps,
 } from './tooltip.types';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface TooltipContextValue {
   contentId: string;
@@ -177,52 +173,21 @@ function TooltipContent({
   ...props
 }: TooltipContentProps) {
   const ctx = useTooltipContext('Tooltip.Content');
-  const [coords, setCoords] = useState<{ top: number; left: number; side: TooltipSide }>({
-    top: 0,
-    left: 8,
+  const coords = useFloatingPosition({
+    enabled: ctx.open,
+    anchorRef: ctx.triggerRef,
+    contentRef: ctx.contentRef,
     side,
+    align,
+    sideOffset,
   });
-
-  useIsomorphicLayoutEffect(() => {
-    if (!ctx.open) return;
-
-    const updatePosition = () => {
-      const triggerEl = ctx.triggerRef.current;
-      if (!triggerEl) return;
-      const triggerRect = triggerEl.getBoundingClientRect();
-      const contentEl = ctx.contentRef.current;
-      const contentWidth = contentEl?.offsetWidth ?? 0;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-
-      setCoords(
-        computePopoverCoords({
-          triggerRect,
-          contentWidth,
-          contentHeight,
-          preferredSide: side,
-          align,
-          sideOffset,
-        }),
-      );
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, { capture: true });
-    };
-  }, [align, ctx.contentRef, ctx.open, ctx.triggerRef, side, sideOffset]);
 
   if (!ctx.open || ctx.disabled) {
     return null;
   }
 
   const mergedStyle: CSSProperties = {
-    position: 'fixed',
-    top: coords.top,
-    left: coords.left,
+    ...coords.style,
     ...style,
   };
 

@@ -2,9 +2,10 @@
 
 import type { HTMLAttributes, ReactNode, Ref, RefObject } from 'react';
 import type { PortalProps } from '@headless/ui/shared/Portal';
+import type { FloatingAlign, FloatingSide } from '@headless/ui/shared/useFloatingPosition';
 
-export type TooltipSide = 'top' | 'bottom';
-export type TooltipAlign = 'start' | 'center' | 'end';
+export type TooltipSide = FloatingSide;
+export type TooltipAlign = FloatingAlign;
 
 export interface UseTooltipOptions {
   open?: boolean;

@@ -117,4 +117,38 @@ describe('DatePicker (headless)', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('grid')).toBeNull();
   });
+
+  it('formats title and weekdays with locale and allows custom labels overrides', () => {
+    render(
+      <DatePicker.Root
+        defaultValue="2026-12-10"
+        locale="en-US"
+        weekStartsOn={1}
+        labels={{
+          prevMonth: 'Earlier month',
+          nextMonth: 'Later month',
+        }}
+      >
+        <DatePicker.Trigger>Pick English date</DatePicker.Trigger>
+        <DatePicker.Portal disabled>
+          <DatePicker.Content>
+            <DatePicker.Header>
+              <DatePicker.PrevButton>Prev</DatePicker.PrevButton>
+              <DatePicker.Title />
+              <DatePicker.NextButton>Next</DatePicker.NextButton>
+            </DatePicker.Header>
+            <DatePicker.Grid />
+          </DatePicker.Content>
+        </DatePicker.Portal>
+      </DatePicker.Root>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pick English date' }));
+    expect(screen.getByText('December 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Earlier month' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Later month' })).toBeInTheDocument();
+
+    const headers = screen.getAllByRole('columnheader').map((el) => el.textContent);
+    expect(headers).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  });
 });

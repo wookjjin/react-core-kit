@@ -2,9 +2,10 @@
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, RefObject } from 'react';
 import type { PortalProps } from '@headless/ui/shared/Portal';
+import type { FloatingAlign, FloatingSide } from '@headless/ui/shared/useFloatingPosition';
 
-export type PopoverSide = 'top' | 'bottom';
-export type PopoverAlign = 'start' | 'center' | 'end';
+export type PopoverSide = FloatingSide;
+export type PopoverAlign = FloatingAlign;
 
 export interface UsePopoverOptions {
   open?: boolean;

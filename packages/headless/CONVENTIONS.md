@@ -20,6 +20,7 @@ packages/headless/src/ui/
 │   ├── createStrictContext.tsx    # Provider 외부 사용 시 명시적 에러 발생
 │   ├── useControllableState.ts    # 제어/비제어 통합 상태
 │   ├── useDismissableLayer.ts     # 외부 클릭 & Escape 닫힘
+│   ├── useFloatingPosition.ts     # 뷰포트 클램핑·플립·ResizeObserver 위치 동기화
 │   ├── useFocusTrap.ts            # Tab / Shift+Tab 포커스 트랩 & 포커스 복원
 │   ├── shared.test.tsx
 │   └── index.ts
@@ -89,7 +90,7 @@ Headless 컴포넌트는 클래스나 스타일을 직접 주입하지 않고, `
 1. **`asChild` 지원**: 트리거·아이템·컨테이너 프리미티브는 `asChild?: boolean`을 받고, 활성화 시 `Slot`을 통해 자식 엘리먼트에 `className`, `style`, 이벤트, `ref`를 안전하게 병합합니다.
 2. **이벤트 합성**: 내부 이벤트 핸들러(`onClick`, `onKeyDown`, `onMouseEnter` 등)는 반드시 `composeEventHandlers(userProps.onX, ourHandler)`로 연결해 소비자가 `event.preventDefault()`를 호출하면 내부 동작을 중단할 수 있게 합니다.
 3. **Strict Context**: Compound 컴포넌트 간 상태 공유는 `createStrictContext('<Component>.Root')`를 사용해 루트 외부 사용 시 명확한 에러를 발생시킵니다.
-4. **오버레이 프리미티브**: 외부 클릭/`Escape` 닫힘은 `useDismissableLayer`, 포커스 가둠/복원은 `useFocusTrap`, 포탈 렌더링은 `Portal`을 재사용합니다.
+4. **오버레이 프리미티브**: 외부 클릭/`Escape` 닫힘은 `useDismissableLayer`, 포커스 가둠/복원은 `useFocusTrap`, 고정 좌표 클램핑·플립·`ResizeObserver` 추적은 `useFloatingPosition`, 포탈 렌더링은 `Portal`을 재사용합니다.
 
 ---
 
