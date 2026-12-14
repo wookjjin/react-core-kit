@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +16,7 @@ import { composeRefs } from '@headless/ui/shared/composeRefs';
 import { createStrictContext } from '@headless/ui/shared/createStrictContext';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
 import { useDismissableLayer } from '@headless/ui/shared/useDismissableLayer';
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
 import type {
   SelectContentProps,
   SelectItemProps,
@@ -25,9 +25,6 @@ import type {
   SelectTriggerProps,
   SelectValueProps,
 } from './select.types';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface RegisteredItem {
   value: string;
@@ -312,13 +309,6 @@ function SelectPortal({ children, container, disabled }: SelectPortalProps) {
   );
 }
 
-interface PopperCoords {
-  top: number;
-  left: number;
-  minWidth: number;
-  side: 'top' | 'bottom';
-}
-
 function SelectContent({
   asChild = false,
   position = 'inline',
@@ -329,56 +319,15 @@ function SelectContent({
   ...props
 }: SelectContentProps) {
   const ctx = useSelectContext('Select.Content');
-  const [coords, setCoords] = useState<PopperCoords>({
-    top: 0,
-    left: 0,
-    minWidth: 0,
+  const coords = useFloatingPosition({
+    enabled: ctx.open && position === 'popper',
+    anchorRef: ctx.triggerRef,
+    contentRef: ctx.contentRef,
     side: 'bottom',
+    align,
+    sideOffset,
+    matchAnchorWidth: true,
   });
-
-  useIsomorphicLayoutEffect(() => {
-    if (!ctx.open || position !== 'popper') return;
-
-    const updatePosition = () => {
-      const triggerEl = ctx.triggerRef.current;
-      if (!triggerEl) return;
-
-      const triggerRect = triggerEl.getBoundingClientRect();
-      const contentEl = ctx.contentRef.current;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-      const contentWidth = contentEl?.offsetWidth ?? triggerRect.width;
-
-      const spaceBelow = window.innerHeight - triggerRect.bottom;
-      const spaceAbove = triggerRect.top;
-      const flipToTop =
-        contentHeight > 0 && spaceBelow < contentHeight + sideOffset && spaceAbove > spaceBelow;
-      const side: 'top' | 'bottom' = flipToTop ? 'top' : 'bottom';
-
-      const top = flipToTop
-        ? Math.max(8, triggerRect.top - contentHeight - sideOffset)
-        : triggerRect.bottom + sideOffset;
-      const effectiveWidth = Math.max(contentWidth, triggerRect.width);
-      const rawLeft =
-        align === 'end' ? triggerRect.right - effectiveWidth : triggerRect.left;
-      const maxLeft = Math.max(8, window.innerWidth - effectiveWidth - 8);
-      const left = Math.min(Math.max(8, rawLeft), maxLeft);
-
-      setCoords({
-        top,
-        left,
-        minWidth: triggerRect.width,
-        side,
-      });
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, { capture: true });
-    };
-  }, [align, ctx.contentRef, ctx.open, ctx.triggerRef, position, sideOffset]);
 
   if (!ctx.open) {
     return null;
@@ -387,10 +336,7 @@ function SelectContent({
   const popperStyle: CSSProperties | undefined =
     position === 'popper'
       ? {
-          position: 'fixed',
-          top: coords.top,
-          left: coords.left,
-          minWidth: coords.minWidth > 0 ? coords.minWidth : undefined,
+          ...coords.style,
           ...style,
         }
       : style;

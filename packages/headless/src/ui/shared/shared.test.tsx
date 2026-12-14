@@ -1,17 +1,22 @@
 'use client';
 
 import { createRef, useRef, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Portal } from './Portal';
 import { Slot } from './Slot';
 import { composeEventHandlers } from './composeEventHandlers';
 import { createStrictContext } from './createStrictContext';
 import { useDismissableLayer } from './useDismissableLayer';
+import { computeFloatingPosition, useFloatingPosition } from './useFloatingPosition';
 import { useFocusTrap } from './useFocusTrap';
 
 describe('headless/ui/shared', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
   it('Slot merges className, style, refs, and event handlers while respecting defaultPrevented', async () => {
     const user = userEvent.setup();
     const slotRef = createRef<HTMLElement>();
@@ -276,5 +281,153 @@ describe('headless/ui/shared', () => {
     expect(() => render(<BrokenConsumer />)).toThrow(
       '<DemoConsumer> must be rendered inside <DemoContext>.',
     );
+  });
+
+  it('computeFloatingPosition flips vertically, aligns horizontally, clamps to viewport, and matches anchor width', () => {
+    const anchorNearBottom = {
+      top: 520,
+      bottom: 560,
+      left: 760,
+      right: 840,
+      width: 80,
+      height: 40,
+    } as DOMRect;
+
+    const flippedTop = computeFloatingPosition({
+      anchorRect: anchorNearBottom,
+      contentWidth: 200,
+      contentHeight: 140,
+      viewportWidth: 860,
+      viewportHeight: 600,
+      side: 'bottom',
+      align: 'end',
+      sideOffset: 8,
+    });
+
+    expect(flippedTop).toEqual({
+      top: 372,
+      left: 640,
+      side: 'top',
+      minWidth: undefined,
+    });
+
+    const anchorNearTop = {
+      top: 12,
+      bottom: 44,
+      left: 20,
+      right: 120,
+      width: 100,
+      height: 32,
+    } as DOMRect;
+
+    const flippedBottomCentered = computeFloatingPosition({
+      anchorRect: anchorNearTop,
+      contentWidth: 200,
+      contentHeight: 120,
+      viewportWidth: 800,
+      viewportHeight: 600,
+      side: 'top',
+      align: 'center',
+      sideOffset: 6,
+    });
+
+    // Centered left would be 20 + 50 - 100 = -30 -> clamped to viewportPadding (8)
+    expect(flippedBottomCentered).toEqual({
+      top: 50,
+      left: 8,
+      side: 'bottom',
+      minWidth: undefined,
+    });
+
+    const matchedWidth = computeFloatingPosition({
+      anchorRect: anchorNearTop,
+      contentWidth: 60,
+      contentHeight: 80,
+      viewportWidth: 800,
+      viewportHeight: 600,
+      side: 'bottom',
+      align: 'start',
+      sideOffset: 4,
+      matchAnchorWidth: true,
+    });
+
+    expect(matchedWidth).toEqual({
+      top: 48,
+      left: 20,
+      side: 'bottom',
+      minWidth: 100,
+    });
+  });
+
+  it('useFloatingPosition updates coordinates via ResizeObserver and window resize', () => {
+    let resizeCallback: ResizeObserverCallback | null = null;
+    const observeSpy = vi.fn();
+    const disconnectSpy = vi.fn();
+
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        resizeCallback = cb;
+      }
+      observe = observeSpy;
+      unobserve = vi.fn();
+      disconnect = disconnectSpy;
+    }
+
+    vi.stubGlobal('ResizeObserver', MockResizeObserver);
+
+    let anchorTop = 100;
+    function FloatingDemo() {
+      const anchorRef = useRef<HTMLButtonElement | null>(null);
+      const contentRef = useRef<HTMLDivElement | null>(null);
+      const floating = useFloatingPosition({
+        enabled: true,
+        anchorRef,
+        contentRef,
+        side: 'bottom',
+        align: 'start',
+        sideOffset: 6,
+      });
+
+      return (
+        <div>
+          <button
+            ref={(el) => {
+              anchorRef.current = el;
+              if (el) {
+                el.getBoundingClientRect = () =>
+                  ({
+                    top: anchorTop,
+                    bottom: anchorTop + 34,
+                    left: 40,
+                    right: 160,
+                    width: 120,
+                    height: 34,
+                  }) as DOMRect;
+              }
+            }}
+            type="button"
+          >
+            Anchor
+          </button>
+          <div ref={contentRef} data-testid="floating-box" style={floating.style}>
+            Content
+          </div>
+        </div>
+      );
+    }
+
+    const { unmount } = render(<FloatingDemo />);
+    const box = screen.getByTestId('floating-box');
+    expect(box).toHaveStyle({ position: 'fixed', top: '140px', left: '40px' });
+    expect(observeSpy).toHaveBeenCalledTimes(2);
+
+    anchorTop = 220;
+    act(() => {
+      resizeCallback?.([], {} as ResizeObserver);
+    });
+    expect(box).toHaveStyle({ top: '260px', left: '40px' });
+
+    unmount();
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
   });
 });

@@ -49,4 +49,23 @@ describe('DatePicker & DateRangePicker (core)', () => {
     expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-12-05', end: '2026-12-18' });
     expect(trigger).toHaveTextContent('2026-12-05 ~ 2026-12-18');
   });
+
+  it('forwards locale and custom navigation/title labels to headless DatePicker', () => {
+    render(
+      <DatePicker
+        ariaLabel="Billing start"
+        defaultValue="2026-12-08"
+        locale="en-US"
+        prevMonthLabel="Back month"
+        nextMonthLabel="Forward month"
+        formatTitle={(y, m) => `${y}.${String(m).padStart(2, '0')}`}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Billing start' }));
+    expect(screen.getByText('2026.12')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back month' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Forward month' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Sun' })).toBeInTheDocument();
+  });
 });

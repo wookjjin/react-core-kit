@@ -18,10 +18,15 @@ export interface DatePickerProps {
   maxDate?: string;
   disabledDates?: (dateKey: string) => boolean;
   weekStartsOn?: 0 | 1;
+  locale?: string;
   placeholder?: string;
   clearable?: boolean;
   clearLabel?: string;
   todayLabel?: string;
+  prevMonthLabel?: string;
+  nextMonthLabel?: string;
+  weekdayLabels?: ReadonlyArray<string>;
+  formatTitle?: (viewYear: number, viewMonth: number) => string;
   disabled?: boolean;
   invalid?: boolean;
   ariaLabel?: string;
@@ -38,9 +43,15 @@ export interface DateRangePickerProps {
   maxDate?: string;
   disabledDates?: (dateKey: string) => boolean;
   weekStartsOn?: 0 | 1;
+  locale?: string;
   placeholder?: string;
+  selectingLabel?: string;
   clearable?: boolean;
   clearLabel?: string;
+  prevMonthLabel?: string;
+  nextMonthLabel?: string;
+  weekdayLabels?: ReadonlyArray<string>;
+  formatTitle?: (viewYear: number, viewMonth: number) => string;
   disabled?: boolean;
   invalid?: boolean;
   ariaLabel?: string;
@@ -60,10 +71,15 @@ export function DatePicker({
   maxDate,
   disabledDates,
   weekStartsOn = 0,
+  locale,
   placeholder = '날짜 선택',
   clearable = true,
   clearLabel = '날짜 초기화',
   todayLabel = '오늘',
+  prevMonthLabel = '이전 달',
+  nextMonthLabel = '다음 달',
+  weekdayLabels,
+  formatTitle,
   disabled,
   invalid,
   ariaLabel,
@@ -100,6 +116,8 @@ export function DatePicker({
         maxDate={maxDate}
         disabledDates={disabledDates}
         weekStartsOn={weekStartsOn}
+        locale={locale}
+        labels={formatTitle ? { formatTitle } : undefined}
         disabled={resolvedDisabled}
       >
         <div className={styles.triggerWrap}>
@@ -131,16 +149,17 @@ export function DatePicker({
         <HeadlessDatePicker.Portal>
           <HeadlessDatePicker.Content className={styles.content}>
             <HeadlessDatePicker.Header className={styles.header}>
-              <HeadlessDatePicker.PrevButton className={styles.navBtn} aria-label="이전 달">
+              <HeadlessDatePicker.PrevButton className={styles.navBtn} aria-label={prevMonthLabel}>
                 <ChevronLeftIcon />
               </HeadlessDatePicker.PrevButton>
               <HeadlessDatePicker.Title className={styles.title} />
-              <HeadlessDatePicker.NextButton className={styles.navBtn} aria-label="다음 달">
+              <HeadlessDatePicker.NextButton className={styles.navBtn} aria-label={nextMonthLabel}>
                 <ChevronRightIcon />
               </HeadlessDatePicker.NextButton>
             </HeadlessDatePicker.Header>
             <HeadlessDatePicker.Grid
               className={styles.grid}
+              weekdayLabels={weekdayLabels}
               renderCell={(cell, buttonProps) => (
                 <button
                   {...buttonProps}
@@ -185,9 +204,15 @@ export function DateRangePicker({
   maxDate,
   disabledDates,
   weekStartsOn = 0,
+  locale,
   placeholder = '기간 선택',
+  selectingLabel = '선택 중',
   clearable = true,
   clearLabel = '기간 초기화',
+  prevMonthLabel = '이전 달',
+  nextMonthLabel = '다음 달',
+  weekdayLabels,
+  formatTitle,
   disabled,
   invalid,
   ariaLabel,
@@ -210,7 +235,7 @@ export function DateRangePicker({
   const displayText = range.start
     ? range.end
       ? `${range.start} ~ ${range.end}`
-      : `${range.start} ~ 선택 중`
+      : `${range.start} ~ ${selectingLabel}`
     : placeholder;
 
   return (
@@ -223,6 +248,8 @@ export function DateRangePicker({
         maxDate={maxDate}
         disabledDates={disabledDates}
         weekStartsOn={weekStartsOn}
+        locale={locale}
+        labels={formatTitle ? { formatTitle } : undefined}
         disabled={resolvedDisabled}
       >
         <div className={styles.triggerWrap}>
@@ -252,16 +279,17 @@ export function DateRangePicker({
         <HeadlessDatePicker.Portal>
           <HeadlessDatePicker.Content className={styles.content}>
             <HeadlessDatePicker.Header className={styles.header}>
-              <HeadlessDatePicker.PrevButton className={styles.navBtn} aria-label="이전 달">
+              <HeadlessDatePicker.PrevButton className={styles.navBtn} aria-label={prevMonthLabel}>
                 <ChevronLeftIcon />
               </HeadlessDatePicker.PrevButton>
               <HeadlessDatePicker.Title className={styles.title} />
-              <HeadlessDatePicker.NextButton className={styles.navBtn} aria-label="다음 달">
+              <HeadlessDatePicker.NextButton className={styles.navBtn} aria-label={nextMonthLabel}>
                 <ChevronRightIcon />
               </HeadlessDatePicker.NextButton>
             </HeadlessDatePicker.Header>
             <HeadlessDatePicker.Grid
               className={styles.grid}
+              weekdayLabels={weekdayLabels}
               renderCell={(cell, buttonProps) => (
                 <button {...buttonProps} className={styles.dayBtn}>
                   {cell.day}

@@ -2,9 +2,10 @@
 
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref, RefObject } from 'react';
 import type { PortalProps } from '@headless/ui/shared/Portal';
+import type { FloatingAlign, FloatingSide } from '@headless/ui/shared/useFloatingPosition';
 
-export type DropdownMenuSide = 'top' | 'bottom';
-export type DropdownMenuAlign = 'start' | 'center' | 'end';
+export type DropdownMenuSide = FloatingSide;
+export type DropdownMenuAlign = FloatingAlign;
 
 export interface UseDropdownMenuOptions {
   open?: boolean;

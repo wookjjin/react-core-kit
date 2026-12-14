@@ -4,24 +4,13 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { composeEventHandlers } from '@headless/ui/shared/composeEventHandlers';
 import { useControllableState } from '@headless/ui/shared/useControllableState';
-import { computePopoverCoords } from '@headless/ui/components/popover/usePopover';
-import type { TooltipSide, UseTooltipOptions, UseTooltipReturn } from './tooltip.types';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
-interface TooltipCoords {
-  top: number;
-  left: number;
-  side: TooltipSide;
-}
+import { useFloatingPosition } from '@headless/ui/shared/useFloatingPosition';
+import type { UseTooltipOptions, UseTooltipReturn } from './tooltip.types';
 
 /** Headless Tooltip hook managing hover delay timers, focus visibility, Escape dismiss, and positioning. */
 export function useTooltip({
@@ -47,12 +36,6 @@ export function useTooltip({
   });
 
   const open = !disabled && openState;
-
-  const [coords, setCoords] = useState<TooltipCoords>({
-    top: 0,
-    left: 8,
-    side,
-  });
 
   const clearPendingTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -101,37 +84,14 @@ export function useTooltip({
     };
   }, [closeNow, open]);
 
-  useIsomorphicLayoutEffect(() => {
-    if (!open) return;
-
-    const updatePosition = () => {
-      const triggerEl = triggerRef.current;
-      if (!triggerEl) return;
-      const triggerRect = triggerEl.getBoundingClientRect();
-      const contentEl = contentRef.current;
-      const contentWidth = contentEl?.offsetWidth ?? 0;
-      const contentHeight = contentEl?.offsetHeight ?? 0;
-
-      setCoords(
-        computePopoverCoords({
-          triggerRect,
-          contentWidth,
-          contentHeight,
-          preferredSide: side,
-          align,
-          sideOffset,
-        }),
-      );
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, { capture: true });
-    };
-  }, [align, open, side, sideOffset]);
+  const coords = useFloatingPosition({
+    enabled: open,
+    anchorRef: triggerRef,
+    contentRef,
+    side,
+    align,
+    sideOffset,
+  });
 
   const getTriggerProps = useCallback(
     (userProps: HTMLAttributes<HTMLElement> = {}) => ({

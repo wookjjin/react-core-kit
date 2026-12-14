@@ -85,12 +85,14 @@ flowchart TD
 
 ### Layer 1: `@repo/headless` ([packages/headless](./packages/headless))
 
-- **UI 엔진 (`src/ui/`)**: 21개 WAI-ARIA 컴포넌트(`accordion`, `alert-dialog`, `checkbox`, `combobox`, `command-palette`, `date-picker`, `dialog`, `drawer`, `dropdown-menu`, `field`, `file-upload`, `pagination`, `popover`, `radio-group`, `select`, `slider`, `switch`, `table`, `tabs`, `toast`, `tooltip`)와 8개 공통 프리미티브(`src/ui/shared/`).
-  - **공통 프리미티브**: `Slot` (`asChild` 병합), `Portal` (SSR 하이드레이션 안전 포탈), `composeRefs`, `composeEventHandlers` (`defaultPrevented` 존중), `createStrictContext`, `useControllableState` (제어/비제어 통합), `useDismissableLayer` (전역 스택 기반 최상단 레이어 닫힘 + `useIsomorphicLayoutEffect`), `useFocusTrap` (`hidden`/`inert`/`aria-hidden`/`display:none`/`visibility:hidden` 스킵 및 포커스 복원).
+- **UI 엔진 (`src/ui/`)**: 21개 WAI-ARIA 컴포넌트(`accordion`, `alert-dialog`, `checkbox`, `combobox`, `command-palette`, `date-picker`, `dialog`, `drawer`, `dropdown-menu`, `field`, `file-upload`, `pagination`, `popover`, `radio-group`, `select`, `slider`, `switch`, `table`, `tabs`, `toast`, `tooltip`)와 9개 공통 프리미티브(`src/ui/shared/`).
+  - **공통 프리미티브**: `Slot` (`asChild` 병합), `Portal` (SSR 하이드레이션 안전 포탈), `composeRefs`, `composeEventHandlers` (`defaultPrevented` 존중), `createStrictContext`, `useControllableState` (제어/비제어 통합), `useDismissableLayer` (전역 스택 기반 최상단 레이어 닫힘 + `useIsomorphicLayoutEffect`), `useFocusTrap` (`hidden`/`inert`/`aria-hidden`/`display:none`/`visibility:hidden` 스킵 및 포커스 복원), `useFloatingPosition` (뷰포트 클램핑·자동 상하 플립·`ResizeObserver` 기반 고정 좌표 동기화; `Popover`/`Tooltip`/`DropdownMenu`/`Select`/`Combobox` 공용).
+  - **`DatePicker` 다국어/로케일 지원**: 기본 한국어 포맷을 유지하면서 `locale`(`Intl.DateTimeFormat` 기반 월 제목·요일)과 `labels`(`prevMonth`, `nextMonth`, `weekdays`, `formatTitle`) 커스터마이징을 지원.
   - **계약**: 모든 UI 파일 최상단에 `'use client';` 선언, 스타일링은 `data-state` · `data-selected` · `data-highlighted` · `data-disabled` · `data-invalid` 속성으로만 노출. ([CONVENTIONS.md](./packages/headless/CONVENTIONS.md))
-- **HTTP 클라이언트 (`src/http/`)**: `HttpClient` + `HttpError`.
-  - 요청/응답 인터셉터, `AbortSignal.any` 타임아웃, `extend()`를 통한 요청별 격리 복제(`Authorization`/`Cookie` 누수 방지).
-  - `parseResponseBody()`가 `application/json` 및 `+json` 응답의 `JSON.parse` 예외를 흡수해 깨진 게이트웨이/오류 응답도 raw `SyntaxError` 대신 `HttpError`로 래핑.
+- **HTTP & SSE 클라이언트 (`src/http/`)**: `HttpClient` (`HttpClientInterface` + `SseClientInterface`) · `HttpError` · `sseParser`.
+  - 요청/응답/**에러 인터셉터(`ErrorInterceptor` + `retryRequest`)**, `AbortSignal.any` 타임아웃, 멱등 메서드 백오프/`Retry-After` 자동 재시도(`HttpRetryConfig`), 명시적 `responseType`(`auto`/`json`/`text`/`blob`/`arrayBuffer`), `extend()`를 통한 요청별 격리 복제(`Authorization`/`Cookie` 누수 방지).
+  - Fetch `ReadableStream` + `createSseParser`/`parseSseStream` 기반 SSE 스트리밍(`client.sse()` AsyncGenerator 및 `client.subscribeSse()` 콜백 구독)으로 `POST` 요청, 커스텀 헤더, `Last-Event-ID` 자동 재연결을 지원.
+  - `parseResponseBody()`가 `application/json` 및 `+json` 응답의 `JSON.parse` 예외를 흡수해 깨진 게이트웨이/오류 응답도 raw `SyntaxError` 대신 `HttpError`(`headers` 포함)로 래핑.
 
 ### Layer 2: `@repo/core` ([packages/core](./packages/core))
 
@@ -137,6 +139,7 @@ flowchart LR
 ```
 
 - **순수 TS 코어 계층 (`service/`, `api/`, `model/`)**: ESLint로 `react`, `react-dom`, `next`, `@repo/core`, `@repo/headless/ui` import를 전면 금지해 비즈니스 로직과 DTO 매핑을 프레임워크 없이 Vitest로 단독 테스트 가능하게 유지.
+- **실시간 SSE 데모 (`/demo` · `/api/demo/events`)**: `product-demo` 슬라이스가 `Stageshow` 워크플로우 시연과 함께 `@repo/headless/http` `subscribeSse()` 기반 실시간 감사 로그 스트림(`Last-Event-ID` 이어받기, 시작/중단/초기화)을 제공.
 - **App Router 경계 화면**: [layout.tsx](./apps/project/src/app/layout.tsx), [loading.tsx](./apps/project/src/app/loading.tsx) (Skeleton), [not-found.tsx](./apps/project/src/app/not-found.tsx), [error.tsx](./apps/project/src/app/error.tsx), [global-error.tsx](./apps/project/src/app/global-error.tsx)로 스트리밍 로딩·404·런타임 오류 복구 경계를 일관되게 제공.
 
 ---

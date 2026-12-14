@@ -107,3 +107,43 @@ export function getMonthGrid(
   }
   return cells;
 }
+
+const FALLBACK_WEEKDAYS_SUN = ['일', '월', '화', '수', '목', '금', '토'] as const;
+
+export type WeekdayLabelsTuple = readonly [string, string, string, string, string, string, string];
+
+/** Returns localized weekday labels starting from Sunday (0) or Monday (1). */
+export function getLocaleWeekdays(locale: string, weekStartsOn: 0 | 1 = 0): WeekdayLabelsTuple {
+  let base: string[];
+  try {
+    const formatter = new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      timeZone: 'UTC',
+    });
+    base = Array.from({ length: 7 }, (_, index) =>
+      // 2026-01-04 is a known Sunday in UTC.
+      formatter.format(new Date(Date.UTC(2026, 0, 4 + index))),
+    );
+  } catch {
+    base = [...FALLBACK_WEEKDAYS_SUN];
+  }
+
+  const ordered = weekStartsOn === 1 ? [...base.slice(1), base[0]!] : base;
+  return ordered as unknown as WeekdayLabelsTuple;
+}
+
+/** Formats calendar month heading with optional Intl locale (defaults to `YYYY년 M월`). */
+export function formatCalendarTitle(year: number, month: number, locale?: string): string {
+  if (!locale) {
+    return `${year}년 ${month}월`;
+  }
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(year, month - 1, 1)));
+  } catch {
+    return `${year}년 ${month}월`;
+  }
+}
