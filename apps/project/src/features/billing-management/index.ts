@@ -1,1 +1,1 @@
-export { BillingManagementPage } from './page/BillingManagementPage.client';
+export { BillingManagementPage } from './page/BillingManagementPage';

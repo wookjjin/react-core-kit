@@ -86,7 +86,7 @@ export function FileUpload({
 
   return (
     <div className={[styles.root, className].filter(Boolean).join(' ')}>
-      <div {...getDropzoneProps({ className: styles.dropzone })}>
+      <div {...getDropzoneProps({ className: styles.dropzone, 'aria-labelledby': undefined })}>
         <input ref={inputRef} {...getInputProps()} />
         <span className={styles.iconBadge} aria-hidden="true">
           <UploadIcon />

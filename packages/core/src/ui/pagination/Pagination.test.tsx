@@ -21,10 +21,10 @@ describe('core/ui/pagination', () => {
     );
 
     expect(screen.getByText('총 15명')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '1페이지' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: '1 페이지' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(screen.getByRole('button', { name: '다음 페이지' }));
     expect(onPageChange).toHaveBeenLastCalledWith(2);
-    expect(screen.getByRole('button', { name: '2페이지' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: '2 페이지' })).toHaveAttribute('aria-current', 'page');
   });
 });

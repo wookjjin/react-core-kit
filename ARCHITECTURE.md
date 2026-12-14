@@ -140,7 +140,7 @@ flowchart LR
 
 - **순수 TS 코어 계층 (`service/`, `api/`, `model/`)**: ESLint로 `react`, `react-dom`, `next`, `@repo/core`, `@repo/headless/ui` import를 전면 금지해 비즈니스 로직과 DTO 매핑을 프레임워크 없이 Vitest로 단독 테스트 가능하게 유지.
 - **실시간 SSE 데모 (`/demo` · `/api/demo/events`)**: `product-demo` 슬라이스가 `Stageshow` 워크플로우 시연과 함께 `@repo/headless/http` `subscribeSse()` 기반 실시간 감사 로그 스트림(`Last-Event-ID` 이어받기, 시작/중단/초기화)을 제공.
-- **App Router 경계 화면**: [layout.tsx](./apps/project/src/app/layout.tsx), [loading.tsx](./apps/project/src/app/loading.tsx) (Skeleton), [not-found.tsx](./apps/project/src/app/not-found.tsx), [error.tsx](./apps/project/src/app/error.tsx), [global-error.tsx](./apps/project/src/app/global-error.tsx)로 스트리밍 로딩·404·런타임 오류 복구 경계를 일관되게 제공.
+- **App Router 경계 화면 & RSC 일관성**: `/users`, `/billing`, `/settings` 모두 `page/*.tsx` RSC에서 초기 데이터를 조회하며, [layout.tsx](./apps/project/src/app/layout.tsx), [loading.tsx](./apps/project/src/app/loading.tsx) (Skeleton), [not-found.tsx](./apps/project/src/app/not-found.tsx), [error.tsx](./apps/project/src/app/error.tsx), [global-error.tsx](./apps/project/src/app/global-error.tsx)로 스트리밍 로딩·404·런타임 오류 복구 경계를 일관되게 제공.
 
 ---
 
@@ -179,8 +179,9 @@ sequenceDiagram
 | 계층 | 구현 위치 | 방어 메커니즘 |
 | :--- | :--- | :--- |
 | SSRF / Host Header Injection 방어 | [resolveServerApiBaseUrl.ts](./apps/project/src/shared/lib/resolveServerApiBaseUrl.ts) · [server.ts](./apps/project/src/shared/request/server.ts) | `API_BASE_URL` 스킴(`http:`/`https:`) 검증, 비신뢰 `Host`/`@`/경로 문자/임의 `x-forwarded-proto` 거부 후 서버 신뢰 호스트(`VERCEL_*`·loopback)로 fallback |
-| HTTP 응답 보안 헤더 | [next.config.ts](./apps/project/next.config.ts) | `poweredByHeader: false`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` |
-| API 입력·JSON 파싱 방어 | [request.ts](./apps/project/src/app/api/_lib/request.ts) · [app/api](./apps/project/src/app/api) | `parseJsonBody()`로 깨진 JSON/배열/`null` 요청 시 500 대신 `400 INVALID_JSON` 반환, 이름(80자)·이메일(정규식·254자)·CSV 파일명(200자 및 `/`,`\` 경로 차단), `{ code, message }` 에러 스키마 통일 |
+| HTTP 응답 보안 헤더 | [next.config.ts](./apps/project/next.config.ts) | `poweredByHeader: false`, `Content-Security-Policy`, `Strict-Transport-Security`(프로덕션), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy` |
+| API 입력·Zod 스키마·Repository | [schemas.ts](./apps/project/src/app/api/_lib/schemas.ts) · [request.ts](./apps/project/src/app/api/_lib/request.ts) · [repositories.ts](./apps/project/src/app/api/_lib/repositories.ts) | `parseValidatedBody()` + Zod 스키마로 요청 검증/오류 코드(`{ code, message }`) 단일화, `UserRepository`·`BillingRepository`·`SettingsRepository`로 라우트와 저장소 분리 |
+| HMAC 세션 인증 & RBAC 가드 | [auth.ts](./apps/project/src/app/api/_lib/auth.ts) · [session/route.ts](./apps/project/src/app/api/auth/session/route.ts) | HMAC-SHA256 서명 `HttpOnly` 쿠키(`core-console-session`), `timingSafeEqual` 검증, `REQUIRE_AUTH` 및 `requireRole(['admin' \| 'manager'])` RBAC 가드 |
 | HTTP 클라이언트 예외 격리 | [HttpClient.ts](./packages/headless/src/http/HttpClient.ts) | `application/json`·`+json` 파싱 실패 시에도 raw `SyntaxError` 대신 상태 코드와 원문 본문을 포함한 `HttpError` throw |
 | 테마 Zero-FOUC 동기화 | [layout.tsx](./apps/project/src/app/layout.tsx) · [AppNav.tsx](./apps/project/src/shared/ui/app-nav/AppNav.tsx) | SSR `cookies()`로 `<html data-theme>`를 최초 HTML에 주입하고 클라이언트 토글 시 쿠키와 `localStorage` 동시 갱신 |
 
@@ -213,28 +214,28 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Trigger["Git Push (main) / PR / workflow_dispatch"] --> Verify["Job 1: verify (GitHub Actions)"]
+  Trigger["Git Push (main) / PR / workflow_dispatch"] --> J1["Job 1a: check-static"]
+  Trigger --> J2["Job 1b: build-and-e2e"]
+  Trigger --> J3["Job 1c: storybook-build"]
 
-  subgraph VerifyGates["verify 품질 게이트 (ci.yml)"]
+  subgraph ParallelChecks["병렬 검증 게이트 (ci.yml)"]
     direction TB
-    G1["Dockerfile <-> .nvmrc / packageManager 버전 동기화 검증"]
-    G2["pnpm audit --prod --audit-level=high"]
-    G3["pnpm typecheck & pnpm lint (boundaries + react-hooks + jsx-a11y)"]
-    G4["pnpm test (Vitest 132건) & pnpm test:storybook (6건)"]
-    G5["pnpm build (tsdown + publint + Next.js standalone)"]
-    G6["pnpm test:e2e (Playwright Chromium 1280x800 & 390x844, 20건)"]
-    G7["pnpm build-storybook & scripts/dev.mjs 스모크 체크"]
-    G1 --> G2 --> G3 --> G4 --> G5 --> G6 --> G7
+    C1["check-static: Dockerfile 동기화 · audit · check:tokens · typecheck · lint · test · test:storybook · dev CLI"]
+    C2["build-and-e2e: build (tsdown + publint + Next standalone) · check:bundle · Playwright E2E & axe WCAG AA"]
+    C3["storybook-build: @repo/headless build · build-storybook · Pages artifact"]
   end
 
-  Verify --> VerifyGates
-  VerifyGates -->|"main push / dispatch 성공 시 병렬 배포"| Pages["Job 2: deploy-storybook (GitHub Pages)"]
-  VerifyGates -->|"main push / dispatch 성공 시 병렬 배포"| GHCR["Job 3: publish-docker (Dockerfile 4-stage -> GHCR)"]
+  J1 --> Verify["Job 2: verify (Required Gate)"]
+  J2 --> Verify
+  J3 --> Verify
+  Verify -->|"main push / dispatch 성공 시 병렬 배포"| Pages["Job 3: deploy-storybook (GitHub Pages)"]
+  Verify -->|"main push / dispatch 성공 시 병렬 배포"| GHCR["Job 4: publish-docker (Dockerfile 4-stage -> GHCR)"]
   Trigger -->|"Root Directory: apps/project (apps/project/vercel.json)"| Vercel["Vercel Production / PR Preview"]
 ```
 
 - **컨테이너 런타임 ([Dockerfile](./Dockerfile))**: `base` → `deps` → `builder` (`pnpm --filter @repo/project... build`) → `runner` (비루트 `nextjs:nodejs` UID 1001, `HEALTHCHECK` `/api/health`)의 4단계 멀티 스테이지 빌드.
-- **로컬 품질 게이트**: `pnpm design:detect`로 `.agents/skills/impeccable` 기반 안티패턴 및 `DESIGN.md` 토큰/타이포/반경 드리프트 검사(현재 299개 파일 · 0 anti-pattern · 0 advisory).
+- **토큰 SSOT · 번들 예산 · 로컬 디자인 게이트**: [check-design-tokens.mjs](./scripts/check-design-tokens.mjs)(`DESIGN.md` ↔ `tokens.css` 1:1 정합성·hex 리터럴 금지), [check-bundle-size.mjs](./scripts/check-bundle-size.mjs)(CSS/MJS raw·gzip 예산 검사), `pnpm design:detect`로 디자인·번들 회귀를 차단.
+- **자동 접근성(WCAG 2.1 AA) 감사**: [accessibility.spec.ts](./apps/project/e2e/accessibility.spec.ts)가 `@axe-core/playwright`로 `/users`, `/billing`, `/settings`, `/demo`의 라이트·다크 테마 위반 0건을 검증.
 - **의존성 자동 관리 ([dependabot.yml](./.github/dependabot.yml))**: `github-actions` 및 `npm` 패키지 주간 업데이트 PR 생성.
 
 ---

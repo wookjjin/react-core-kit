@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
-import { findMockUserById } from '@/app/api/_mock/usersStore';
+import { requireRole } from '@/app/api/_lib/auth';
+import { userRepository } from '@/app/api/_lib/repositories';
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const auth = requireRole(request, ['admin', 'manager']);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { id } = await context.params;
-  const user = findMockUserById(id);
+  const user = await userRepository.findById(id);
 
   if (!user) {
     return NextResponse.json(

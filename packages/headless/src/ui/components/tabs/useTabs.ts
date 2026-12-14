@@ -71,7 +71,8 @@ export function useTabs(options: UseTabsOptions = {}): UseTabsReturn {
         id: props?.id ?? getTriggerId(tabValue),
         disabled,
         'aria-selected': isActive,
-        'aria-controls': getContentId(tabValue),
+        'aria-controls':
+          props && 'aria-controls' in props ? props['aria-controls'] : getContentId(tabValue),
         tabIndex: isActive ? 0 : -1,
         'data-state': (isActive ? 'active' : 'inactive') as 'active' | 'inactive',
         'data-orientation': orientation,

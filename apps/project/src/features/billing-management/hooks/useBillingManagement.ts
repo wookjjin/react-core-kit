@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DateRange } from '@repo/core/ui';
 import { clientRequest } from '@/shared/request/client';
 import type {
@@ -15,40 +15,60 @@ import {
 
 const EMPTY_RANGE: DateRange = { start: null, end: null };
 
-export function useBillingManagement() {
-  const [accounts, setAccounts] = useState<BillingAccount[]>([]);
+export function useBillingManagement(
+  initialAccounts: BillingAccount[] = [],
+  initialError: string | null = null,
+) {
+  const [accounts, setAccounts] = useState<BillingAccount[]>(initialAccounts);
   const [statusFilter, setStatusFilter] = useState<PaymentStatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [dateRange, setDateRange] = useState<DateRange>(EMPTY_RANGE);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadCount, setReloadCount] = useState(0);
+  const [error, setError] = useState<string | null>(initialError);
 
+  const reloadControllerRef = useRef<AbortController | null>(null);
   const service = useMemo(() => createBillingService(clientRequest), []);
 
-  const reload = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    setReloadCount((count) => count + 1);
+  useEffect(() => {
+    return () => {
+      reloadControllerRef.current?.abort();
+      reloadControllerRef.current = null;
+    };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    void service.listAccounts().then((result) => {
-      if (!active) return;
-      if (result.ok) {
-        setAccounts(result.data);
-      } else {
-        setError(result.message);
-      }
-      setLoading(false);
+  const reload = useCallback(() => {
+    reloadControllerRef.current?.abort();
+    const controller = new AbortController();
+    reloadControllerRef.current = controller;
+
+    setLoading(true);
+    setError(null);
+
+    const requestWithAbort = clientRequest.extend({
+      requestInterceptors: [
+        (req) => ({
+          ...req,
+          init: {
+            ...req.init,
+            signal: controller.signal,
+          },
+        }),
+      ],
     });
 
-    return () => {
-      active = false;
-    };
-  }, [reloadCount, service]);
+    void createBillingService(requestWithAbort)
+      .listAccounts()
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        if (result.ok) {
+          setAccounts(result.data);
+        } else {
+          setError(result.message);
+        }
+        setLoading(false);
+      });
+  }, []);
 
   const changePlan = useCallback(
     async (accountId: string, nextPlan: BillingPlan): Promise<boolean> => {

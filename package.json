@@ -19,6 +19,8 @@
     "test:e2e": "pnpm --filter @repo/project test:e2e",
     "test:e2e:ui": "pnpm --filter @repo/project test:e2e:ui",
     "test:storybook": "pnpm --filter @repo/core test:storybook",
+    "check:tokens": "node scripts/check-design-tokens.mjs",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
     "design:detect": ".agents/skills/impeccable/scripts/impeccable detect packages/core/src apps/project/src",
     "storybook": "pnpm --filter @repo/core storybook",
     "build-storybook": "pnpm --filter @repo/core build-storybook"

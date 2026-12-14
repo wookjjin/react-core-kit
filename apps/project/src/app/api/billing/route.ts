@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { listMockBillingAccounts } from '@/app/api/_mock/billingStore';
+import { billingRepository } from '@/app/api/_lib/repositories';
 
 export async function GET() {
-  return NextResponse.json(listMockBillingAccounts());
+  return NextResponse.json(await billingRepository.list());
 }

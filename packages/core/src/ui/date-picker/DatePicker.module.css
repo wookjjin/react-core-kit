@@ -216,7 +216,7 @@
 
 .dayBtn[data-in-range]:not([data-selected]) {
   background-color: var(--core-primary-soft);
-  color: var(--core-primary);
+  color: var(--core-info-text);
   border-radius: 0;
 }
 
@@ -246,7 +246,7 @@
   border: 0;
   border-radius: var(--core-radius-xs);
   background: transparent;
-  color: var(--core-primary);
+  color: var(--core-info-text);
   font-family: var(--core-font-sans);
   font-size: 12px;
   font-weight: 600;

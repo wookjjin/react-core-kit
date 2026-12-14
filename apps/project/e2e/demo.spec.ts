@@ -36,4 +36,26 @@ test.describe('Product Demo (/demo)', () => {
     await expect(sseSection.getByText('아직 수신된 스트림 이벤트가 없습니다')).toBeVisible();
     await expect(sseSection.getByText('대기 중')).toBeVisible();
   });
+
+  test('renders reduced-motion poster cleanly without overflow or console errors', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/demo');
+
+    await expect(
+      page.getByRole('heading', { name: '클릭 몇 번으로 끝나는 팀 권한 관리' }),
+    ).toBeVisible();
+    await expect(page.getByText('권한 요약')).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+    expect(pageErrors).toEqual([]);
+  });
 });

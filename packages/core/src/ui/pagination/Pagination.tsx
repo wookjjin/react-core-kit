@@ -56,7 +56,7 @@ export function Pagination({
               key={item.page}
               {...getPageButtonProps(item.page, {
                 className: styles.pageBtn,
-                'aria-label': `${item.page}페이지`,
+                'aria-label': `${item.page} 페이지`,
               })}
             >
               {item.page}
