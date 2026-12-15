@@ -85,8 +85,9 @@ flowchart TD
 
 ### Layer 1: `@repo/headless` ([packages/headless](./packages/headless))
 
-- **UI 엔진 (`src/ui/`)**: 21개 WAI-ARIA 컴포넌트(`accordion`, `alert-dialog`, `checkbox`, `combobox`, `command-palette`, `date-picker`, `dialog`, `drawer`, `dropdown-menu`, `field`, `file-upload`, `pagination`, `popover`, `radio-group`, `select`, `slider`, `switch`, `table`, `tabs`, `toast`, `tooltip`)와 9개 공통 프리미티브(`src/ui/shared/`).
-  - **공통 프리미티브**: `Slot` (`asChild` 병합), `Portal` (SSR 하이드레이션 안전 포탈), `composeRefs`, `composeEventHandlers` (`defaultPrevented` 존중), `createStrictContext`, `useControllableState` (제어/비제어 통합), `useDismissableLayer` (전역 스택 기반 최상단 레이어 닫힘 + `useIsomorphicLayoutEffect`), `useFocusTrap` (`hidden`/`inert`/`aria-hidden`/`display:none`/`visibility:hidden` 스킵 및 포커스 복원), `useFloatingPosition` (뷰포트 클램핑·자동 상하 플립·`ResizeObserver` 기반 고정 좌표 동기화; `Popover`/`Tooltip`/`DropdownMenu`/`Select`/`Combobox` 공용).
+- **UI 엔진 (`src/ui/`)**: 21개 WAI-ARIA 컴포넌트(`accordion`, `alert-dialog`, `checkbox`, `combobox`, `command-palette`, `date-picker`, `dialog`, `drawer`, `dropdown-menu`, `field`, `file-upload`, `pagination`, `popover`, `radio-group`, `select`, `slider`, `switch`, `table`, `tabs`, `toast`, `tooltip`)와 10개 공통 프리미티브(`src/ui/shared/`).
+  - **공통 프리미티브**: `Slot` (`asChild` 병합), `Portal` (SSR 하이드레이션 안전 포탈), `composeRefs`, `composeEventHandlers` (`defaultPrevented` 존중), `createStrictContext`, `useControllableState` (제어/비제어 통합), `useDismissableLayer` (전역 스택 기반 최상단 레이어 닫힘 + `useIsomorphicLayoutEffect`), `useFocusTrap` (`hidden`/`inert`/`aria-hidden`/`display:none`/`visibility:hidden` 스킵 및 포커스 복원), `useFloatingPosition` (뷰포트 클램핑·자동 상하 플립·`ResizeObserver` 기반 고정 좌표 동기화; `Popover`/`Tooltip`/`DropdownMenu`/`Select`/`Combobox` 공용), `useVirtualList` (O(1) 고정 높이 가상 윈도윙·`ResizeObserver`·`scrollToIndex`).
+  - **`useTable` 엔터프라이즈 기능**: 제어/비제어 정렬, 다중 행 선택(`Shift` 범위 선택 포함), `isRowSelectable`, 컬럼 가시성(`hiddenColumnIds`) 제어 제공.
   - **`DatePicker` 다국어/로케일 지원**: 기본 한국어 포맷을 유지하면서 `locale`(`Intl.DateTimeFormat` 기반 월 제목·요일)과 `labels`(`prevMonth`, `nextMonth`, `weekdays`, `formatTitle`) 커스터마이징을 지원.
   - **계약**: 모든 UI 파일 최상단에 `'use client';` 선언, 스타일링은 `data-state` · `data-selected` · `data-highlighted` · `data-disabled` · `data-invalid` 속성으로만 노출. ([CONVENTIONS.md](./packages/headless/CONVENTIONS.md))
 - **HTTP & SSE 클라이언트 (`src/http/`)**: `HttpClient` (`HttpClientInterface` + `SseClientInterface`) · `HttpError` · `sseParser`.
@@ -97,7 +98,7 @@ flowchart TD
 ### Layer 2: `@repo/core` ([packages/core](./packages/core))
 
 - **토큰 SSOT**: [DESIGN.md](./DESIGN.md)의 명세와 1:1로 동기화된 [tokens.css](./packages/core/src/styles/tokens.css)가 `--core-*` 라이트/다크(`:root[data-theme='dark']`) 토큰 정의.
-- **37개 스타일 컴포넌트**: `@repo/headless/ui/*` 또는 순수 시맨틱 HTML(`Badge`, `Alert`, `Breadcrumb`, `Progress`, `Skeleton`, `Spinner`, `Separator`, `Stepper`는 `'use client'` 없이 RSC 호환) 위에 CSS Modules와 `:focus-visible` 링, `tabular-nums`, `prefers-reduced-motion` 적용.
+- **37개 스타일 컴포넌트 & CSS `@layer` 캡슐화**: `@repo/headless/ui/*` 또는 순수 시맨틱 HTML(`Badge`, `Alert`, `Breadcrumb`, `Progress`, `Skeleton`, `Spinner`, `Separator`, `Stepper`는 `'use client'` 없이 RSC 호환) 위에 CSS Modules, `:focus-visible` 링, `tabular-nums`, `prefers-reduced-motion`을 적용하고, 빌드 산출물은 `@layer core.tokens, core.components`로 감싸 외부 CSS와의 특이성 충돌을 방지. `Table` 다중 선택·opt-in 가상화(`virtualized`) 및 `DateRangePicker` 프리셋 단축 선택 지원.
 - **z-index 레이어 계층**: `Dialog/Drawer/CommandPalette (60)` < `AlertDialog (65)` < `Select/Combobox/DatePicker/Popover/DropdownMenu (70)` < `Tooltip (75)` < `Toast (80)`.
 
 ### Layer 3: `@repo/project` ([apps/project](./apps/project))
@@ -138,7 +139,8 @@ flowchart LR
   SharedUI["shared/ui + @repo/core/ui"] --> Comp
 ```
 
-- **순수 TS 코어 계층 (`service/`, `api/`, `model/`)**: ESLint로 `react`, `react-dom`, `next`, `@repo/core`, `@repo/headless/ui` import를 전면 금지해 비즈니스 로직과 DTO 매핑을 프레임워크 없이 Vitest로 단독 테스트 가능하게 유지.
+- **순수 TS 코어 계층 (`service/`, `api/`, `model/`)**: ESLint로 `react`, `react-dom`, `next`, `@repo/core`, `@repo/headless/ui` import를 전면 금지해 비즈니스 로직·DTO 매핑·URL 쿼리 정규화(`userQuery.ts`)를 프레임워크 없이 Vitest로 단독 테스트 가능하게 유지.
+- **콘솔 UX 고도화 (`/users` + `POST /api/users/bulk`)**: Next.js `searchParams` ↔ 클라이언트 URL(`?role=&q=&page=&sort=`) 양방향 동기화, React 19 `useOptimistic` 기반 낙관적 변경/자동 롤백, 다중 선택 일괄 작업 바(`/api/users/bulk` + Zod discriminatedUnion + RBAC), 컬럼 가시성 설정 제공.
 - **실시간 SSE 데모 (`/demo` · `/api/demo/events`)**: `product-demo` 슬라이스가 `Stageshow` 워크플로우 시연과 함께 `@repo/headless/http` `subscribeSse()` 기반 실시간 감사 로그 스트림(`Last-Event-ID` 이어받기, 시작/중단/초기화)을 제공.
 - **App Router 경계 화면 & RSC 일관성**: `/users`, `/billing`, `/settings` 모두 `page/*.tsx` RSC에서 초기 데이터를 조회하며, [layout.tsx](./apps/project/src/app/layout.tsx), [loading.tsx](./apps/project/src/app/loading.tsx) (Skeleton), [not-found.tsx](./apps/project/src/app/not-found.tsx), [error.tsx](./apps/project/src/app/error.tsx), [global-error.tsx](./apps/project/src/app/global-error.tsx)로 스트리밍 로딩·404·런타임 오류 복구 경계를 일관되게 제공.
 
@@ -206,7 +208,7 @@ flowchart LR
 ```
 
 - **빌드 노이즈 제어**: `tsdown.config.ts`의 `inputOptions.onwarn`이 Rolldown의 `'use client'` `MODULE_LEVEL_DIRECTIVE` 경고를 필터링해 실제 번들 오류만 노출합니다.
-- **CSS 캐스케이드 순서**: [layout.tsx](./apps/project/src/app/layout.tsx)에서 `@repo/core/tokens.css` → `@repo/core/styles.css` → `@/shared/styles/theme.css` 순으로 1회 로드하여 토큰 기반 테마 오버라이드가 보장됩니다.
+- **CSS `@layer` & 캐스케이드 순서**: `tokens.css`는 `@layer core.tokens`, `styles.css`는 `@layer core.components`로 감싸며, [layout.tsx](./apps/project/src/app/layout.tsx)에서 `@repo/core/tokens.css` → `@repo/core/styles.css` → `@/shared/styles/theme.css`(unlayered) 순으로 1회 로드해 `!important` 없는 테마 오버라이드가 보장됩니다.
 
 ---
 

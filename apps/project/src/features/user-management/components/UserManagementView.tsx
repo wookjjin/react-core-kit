@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Accordion,
   Alert,
@@ -32,10 +32,21 @@ import {
   type BadgeVariant,
   type CoreRadioOption,
   type CoreTableColumn,
+  type TableSortState,
 } from '@repo/core/ui';
 import { ProjectPanel, ProjectPillSelect } from '@/shared/ui';
 import { useUserManagement } from '@/features/user-management/hooks/useUserManagement';
-import type { User, UserRole, UserRoleFilter, UserStatus } from '@/features/user-management/model/user.types';
+import { useUserQuerySync } from '@/features/user-management/hooks/useUserQuerySync';
+import {
+  DEFAULT_USER_QUERY,
+  type User,
+  type UserQueryState,
+  type UserRole,
+  type UserRoleFilter,
+  type UserSortKey,
+  type UserSortParam,
+  type UserStatus,
+} from '@/features/user-management/model/user.types';
 import styles from './UserManagementView.module.css';
 
 const ROLE_FILTER_OPTIONS: ReadonlyArray<{ value: UserRoleFilter; label: string }> = [
@@ -68,6 +79,12 @@ const STATUS_BADGE_MAP: Record<
 
 const PAGE_SIZE = 5;
 const WORKSPACE_SEAT_LIMIT = 20;
+const TOGGLEABLE_COLUMNS: ReadonlyArray<{ id: UserSortKey; label: string }> = [
+  { id: 'status', label: '상태' },
+  { id: 'role', label: '권한' },
+  { id: 'joinedAtLabel', label: '가입일' },
+];
+const VALID_SORT_KEYS = new Set<UserSortKey>(['displayName', 'status', 'role', 'joinedAtLabel']);
 
 interface InviteFieldErrors {
   name?: string;
@@ -78,18 +95,22 @@ interface InviteFieldErrors {
 export interface UserManagementViewProps {
   initialUsers: User[];
   initialError?: string | null;
+  initialQuery?: UserQueryState;
 }
 
 export function UserManagementView({
   initialUsers,
   initialError = null,
+  initialQuery = DEFAULT_USER_QUERY,
 }: UserManagementViewProps) {
   const {
     users,
     totalCount,
     roleFilter,
     setRoleFilter,
+    pendingIds,
     updatingId,
+    bulkUpdating,
     inviting,
     error,
     inviteError,
@@ -99,12 +120,19 @@ export function UserManagementView({
     suspendUser,
     activateUser,
     resendInvite,
-  } = useUserManagement(initialUsers);
+    bulkUpdateRole,
+    bulkUpdateStatus,
+  } = useUserManagement(initialUsers, initialQuery.role);
 
   const { toast } = useToast();
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(initialQuery.page);
+  const [searchQuery, setSearchQuery] = useState(initialQuery.q);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialQuery.q);
+  const [sortState, setSortState] = useState<UserSortParam | null>(initialQuery.sort);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
+  const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
+  const [bulkSuspendOpen, setBulkSuspendOpen] = useState(false);
   const [detailUserId, setDetailUserId] = useState<string | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<User | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -115,6 +143,13 @@ export function UserManagementView({
   const [sendWelcomeEmail, setSendWelcomeEmail] = useState(true);
   const [agreedPolicy, setAgreedPolicy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<InviteFieldErrors>({});
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const resetInviteForm = () => {
     setInviteName('');
@@ -216,7 +251,7 @@ export function UserManagementView({
           <Select<UserRole>
             options={ROLE_EDIT_OPTIONS}
             value={row.role}
-            disabled={updatingId === row.id}
+            disabled={pendingIds.has(row.id)}
             ariaLabel={`${row.displayName} 권한`}
             onValueChange={(nextRole) => {
               void changeRole(row.id, nextRole).then((ok) => {
@@ -274,7 +309,7 @@ export function UserManagementView({
                 id: 'resend-invite',
                 label: '초대 메일 재전송',
                 separatorBefore: true,
-                disabled: row.status !== 'invited' || updatingId === row.id,
+                disabled: row.status !== 'invited' || pendingIds.has(row.id),
                 onSelect: () => {
                   void resendInvite(row.id).then((ok) => {
                     if (ok) {
@@ -292,7 +327,7 @@ export function UserManagementView({
                     id: 'activate-user',
                     label: '계정 다시 활성화',
                     separatorBefore: true,
-                    disabled: updatingId === row.id,
+                    disabled: pendingIds.has(row.id),
                     onSelect: () => {
                       void activateUser(row.id).then((ok) => {
                         if (ok) {
@@ -317,7 +352,7 @@ export function UserManagementView({
         ),
       },
     ],
-    [activateUser, changeRole, resendInvite, toast, updatingId],
+    [activateUser, changeRole, pendingIds, resendInvite, toast],
   );
 
   const searchedUsers = useMemo(() => {
@@ -342,6 +377,19 @@ export function UserManagementView({
     [safePage, searchedUsers],
   );
 
+  const validSelectedRowIds = useMemo(() => {
+    if (selectedRowIds.length === 0) return [];
+    const visibleIds = new Set(searchedUsers.map((user) => user.id));
+    return selectedRowIds.filter((id) => visibleIds.has(id));
+  }, [searchedUsers, selectedRowIds]);
+
+  useUserQuerySync({
+    role: roleFilter,
+    q: debouncedSearch,
+    page: safePage,
+    sort: sortState,
+  });
+
   const handleRoleFilterChange = (nextFilter: UserRoleFilter) => {
     setRoleFilter(nextFilter);
     setCurrentPage(1);
@@ -350,6 +398,24 @@ export function UserManagementView({
   const handleSearchChange = (nextQuery: string) => {
     setSearchQuery(nextQuery);
     setCurrentPage(1);
+  };
+
+  const handleSortChange = (nextSort: TableSortState | null) => {
+    if (!nextSort) {
+      setSortState(null);
+      setCurrentPage(1);
+      return;
+    }
+    if (VALID_SORT_KEYS.has(nextSort.key as UserSortKey)) {
+      setSortState({ key: nextSort.key as UserSortKey, direction: nextSort.direction });
+      setCurrentPage(1);
+    }
+  };
+
+  const handleToggleColumn = (columnId: UserSortKey) => {
+    setHiddenColumnIds((prev) =>
+      prev.includes(columnId) ? prev.filter((id) => id !== columnId) : [...prev, columnId],
+    );
   };
 
   const displayError = error ?? initialError;
@@ -383,6 +449,39 @@ export function UserManagementView({
             value={roleFilter}
             onValueChange={handleRoleFilterChange}
           />
+          <Popover
+            align="end"
+            title="표시 컬럼 설정"
+            trigger={
+              <Button variant="secondary">
+                {hiddenColumnIds.length > 0
+                  ? `컬럼 (${TOGGLEABLE_COLUMNS.length - hiddenColumnIds.length}/${TOGGLEABLE_COLUMNS.length})`
+                  : '컬럼 설정'}
+              </Button>
+            }
+          >
+            <div className={styles.columnMenu}>
+              {TOGGLEABLE_COLUMNS.map((col) => (
+                <Checkbox
+                  key={col.id}
+                  label={col.label}
+                  checked={!hiddenColumnIds.includes(col.id)}
+                  onCheckedChange={() => handleToggleColumn(col.id)}
+                />
+              ))}
+              {hiddenColumnIds.length > 0 ? (
+                <div className={styles.columnMenuFooter}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setHiddenColumnIds([])}
+                  >
+                    전체 표시
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </Popover>
           <Popover
             align="end"
             title="역할별 권한 안내"
@@ -561,12 +660,72 @@ export function UserManagementView({
           ) : null}
         </div>
       ) : null}
+      {validSelectedRowIds.length > 0 ? (
+        <div
+          className={styles.bulkBar}
+          role="region"
+          aria-label="선택된 멤버 일괄 작업"
+        >
+          <span className={styles.bulkCount}>{validSelectedRowIds.length}명 선택됨</span>
+          <div className={styles.bulkActions}>
+            <DropdownMenu
+              align="start"
+              ariaLabel="선택 멤버 역할 일괄 변경"
+              trigger={
+                <Button variant="secondary" size="sm" loading={bulkUpdating}>
+                  역할 일괄 변경
+                </Button>
+              }
+              items={ROLE_EDIT_OPTIONS.map((option) => ({
+                id: `bulk-role-${option.value}`,
+                label: `${option.label}(으)로 변경`,
+                disabled: bulkUpdating,
+                onSelect: () => {
+                  const targetIds = [...validSelectedRowIds];
+                  void bulkUpdateRole(targetIds, option.value).then((res) => {
+                    if (res) {
+                      setSelectedRowIds([]);
+                      toast({
+                        variant: 'success',
+                        title: `${res.updated.length}명의 역할을 변경했습니다.`,
+                        description: `선택된 멤버 권한이 ${option.label}(으)로 일괄 변경되었습니다.`,
+                      });
+                    }
+                  });
+                },
+              }))}
+            />
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={bulkUpdating}
+              onClick={() => setBulkSuspendOpen(true)}
+            >
+              일괄 계정 정지
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={bulkUpdating}
+              onClick={() => setSelectedRowIds([])}
+            >
+              선택 해제
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <Table
         borderless
+        selectable
+        selectedRowIds={validSelectedRowIds}
+        onSelectedRowIdsChange={setSelectedRowIds}
+        getRowSelectLabel={(row) => `${row.displayName} 선택`}
+        hiddenColumnIds={hiddenColumnIds}
         data={paginatedUsers}
         columns={columns}
         getRowKey={(row) => row.id}
-        initialSort={{ key: 'displayName', direction: 'asc' }}
+        sortState={sortState}
+        onSortChange={handleSortChange}
         emptyMessage={
           <EmptyState
             compact
@@ -726,6 +885,31 @@ export function UserManagementView({
               variant: 'warning',
               title: '멤버 계정을 정지했습니다.',
               description: `${target.displayName} (${target.email}) 계정이 정지 상태로 변경되었습니다.`,
+            });
+          }
+        }}
+      />
+      <AlertDialog
+        open={bulkSuspendOpen}
+        onOpenChange={(next) => {
+          if (!next) setBulkSuspendOpen(false);
+        }}
+        variant="danger"
+        title={`선택한 ${validSelectedRowIds.length}명의 계정을 정지할까요?`}
+        description="정지된 멤버들은 다시 활성화하기 전까지 워크스페이스에 로그인할 수 없습니다."
+        cancelLabel="취소"
+        confirmLabel="일괄 계정 정지"
+        loading={bulkUpdating}
+        onConfirm={async () => {
+          const targetIds = [...validSelectedRowIds];
+          const res = await bulkUpdateStatus(targetIds, 'suspended');
+          setBulkSuspendOpen(false);
+          if (res) {
+            setSelectedRowIds([]);
+            toast({
+              variant: 'warning',
+              title: `${res.updated.length}명의 계정을 정지했습니다.`,
+              description: '선택한 멤버 상태가 정지로 일괄 변경되었습니다.',
             });
           }
         }}

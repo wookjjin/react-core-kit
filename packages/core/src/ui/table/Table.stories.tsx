@@ -90,3 +90,30 @@ export const WithEmptyState: Story = {
     ),
   },
 };
+
+export const Selectable: Story = {
+  args: {
+    selectable: true,
+    defaultSelectedRowIds: ['1'],
+    getRowSelectLabel: (row) => `${row.name} 선택`,
+  },
+};
+
+const LARGE_ROWS: SampleMember[] = Array.from({ length: 500 }, (_, i) => ({
+  id: String(i + 1),
+  name: `멤버 ${String(i + 1).padStart(3, '0')}`,
+  role: i % 5 === 0 ? '관리자' : i % 2 === 0 ? '매니저' : '일반 멤버',
+  status: i % 7 === 0 ? 'suspended' : i % 3 === 0 ? 'invited' : 'active',
+  joinedAt: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`,
+}));
+
+export const VirtualizedLargeList: Story = {
+  args: {
+    data: LARGE_ROWS,
+    virtualized: {
+      maxHeight: 320,
+      rowHeight: 44,
+      overscan: 4,
+    },
+  },
+};

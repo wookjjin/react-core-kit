@@ -2,6 +2,8 @@ import { HttpError, type HttpClientInterface } from '@repo/headless/http';
 import { formatDate } from '@/shared/lib';
 import { createUserApi } from '@/features/user-management/api/user.api';
 import type {
+  BulkUpdateUsersInput,
+  BulkUpdateUsersResult,
   CreateUserInput,
   ResendInviteResult,
   ServiceActionResult,
@@ -189,6 +191,58 @@ export function createUserService(http: HttpClientInterface) {
         return {
           ok: false,
           ...extractHttpError(error, '초대 메일 재전송에 실패했습니다.'),
+        };
+      }
+    },
+
+    async bulkUpdateUsers(
+      input: BulkUpdateUsersInput,
+    ): Promise<ServiceActionResult<BulkUpdateUsersResult>> {
+      const normalizedIds = Array.from(
+        new Set(input.ids.map((id) => id.trim()).filter((id) => id.length > 0)),
+      );
+      if (normalizedIds.length === 0) {
+        return {
+          ok: false,
+          errorCode: 'INVALID_IDS',
+          message: '대상 멤버를 1명 이상 선택해 주세요.',
+        };
+      }
+
+      if (input.action === 'role' && !VALID_ROLES.has(input.role)) {
+        return {
+          ok: false,
+          errorCode: 'INVALID_ROLE',
+          message: `허용되지 않은 역할입니다: ${String(input.role)}`,
+        };
+      }
+
+      if (input.action === 'status' && !VALID_STATUSES.has(input.status)) {
+        return {
+          ok: false,
+          errorCode: 'INVALID_STATUS',
+          message: `허용되지 않은 상태입니다: ${String(input.status)}`,
+        };
+      }
+
+      const payload: BulkUpdateUsersInput =
+        input.action === 'role'
+          ? { action: 'role', ids: normalizedIds, role: input.role }
+          : { action: 'status', ids: normalizedIds, status: input.status };
+
+      try {
+        const result = await api.bulkUpdateUsers(payload);
+        return {
+          ok: true,
+          data: {
+            updated: Array.isArray(result.updated) ? result.updated.map(toUserDomain) : [],
+            notFoundIds: Array.isArray(result.notFoundIds) ? result.notFoundIds : [],
+          },
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          ...extractHttpError(error, '선택한 멤버 일괄 변경에 실패했습니다.'),
         };
       }
     },

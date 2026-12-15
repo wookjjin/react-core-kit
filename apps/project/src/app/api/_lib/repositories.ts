@@ -12,6 +12,7 @@ import {
   type MockWorkspaceTeamId,
 } from '@/app/api/_mock/settingsStore';
 import {
+  bulkUpdateMockUsers,
   createMockUser,
   findMockUserByEmail,
   findMockUserById,
@@ -32,6 +33,11 @@ export interface UserRepository {
   }) => Promise<MockUserRecord>;
   updateRole: (id: string, role: MockUserRecord['role']) => Promise<MockUserRecord | null>;
   updateStatus: (id: string, status: MockUserRecord['status']) => Promise<MockUserRecord | null>;
+  bulkUpdate: (params: {
+    ids: ReadonlyArray<string>;
+    role?: MockUserRecord['role'];
+    status?: MockUserRecord['status'];
+  }) => Promise<{ updated: MockUserRecord[]; notFoundIds: string[] }>;
 }
 
 export interface BillingRepository {
@@ -62,6 +68,7 @@ export const userRepository: UserRepository = {
   create: async (params) => createMockUser(params),
   updateRole: async (id, role) => updateMockUserRole(id, role),
   updateStatus: async (id, status) => updateMockUserStatus(id, status),
+  bulkUpdate: async (params) => bulkUpdateMockUsers(params),
 };
 
 export const billingRepository: BillingRepository = {

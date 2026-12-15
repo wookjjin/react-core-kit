@@ -1,5 +1,7 @@
 import type { HttpClientInterface } from '@repo/headless/http';
 import type {
+  BulkUpdateUsersDto,
+  BulkUpdateUsersInput,
   CreateUserInput,
   ResendInviteResult,
   UserDto,
@@ -17,5 +19,7 @@ export function createUserApi(http: HttpClientInterface) {
     updateUserStatus: (id: string, status: UserStatus) =>
       http.patch<UserDto>(`/users/${id}/status`, { status }),
     resendInvite: (id: string) => http.post<ResendInviteResult>(`/users/${id}/resend-invite`),
+    bulkUpdateUsers: (input: BulkUpdateUsersInput) =>
+      http.post<BulkUpdateUsersDto>('/users/bulk', input),
   };
 }

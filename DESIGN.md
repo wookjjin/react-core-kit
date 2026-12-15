@@ -213,7 +213,7 @@ Core Console은 매일 반복해서 쓰는 업무 도구다(impeccable 기준 **
 - **Checkbox / Switch**: `<button role="checkbox|switch">` + 형제 `<label htmlFor>`. Checkbox는 `indeterminate`(`aria-checked="mixed"`)를 지원한다.
 - **Dialog**: 포커스 트랩, 닫은 뒤 포커스 복원, `Escape`·바깥 클릭 닫힘, 중첩 레이어는 맨 위 레이어부터 닫힌다.
 - **Select / Popover**: Portal + `position="popper"` + 뷰포트 클램핑.
-- **Table**: 정렬(`aria-sort`, `data-sort`), `numeric` 컬럼, 가로 스크롤 그림자.
+- **Table**: 정렬(`aria-sort`, `data-sort`, 제어/비제어), 다중 행 선택(`selectable`, `Shift` 범위 선택, `data-selected`), 컬럼 가시성(`hiddenColumnIds`), opt-in 가상 스크롤(`virtualized`, sticky 헤더), `numeric` 컬럼, 가로 스크롤 그림자.
 - **Badge**: 상태 라벨(`neutral` / `success` / `warning` / `danger`), RSC 호환.
 - **Alert**: 인라인·플러시 상태 배너(`info` / `success` / `warning` / `danger`), 아이콘 + `role="alert" | "status"`, RSC 호환.
 - **Tabs**: Roving focus·화살표 키보드 내비게이션 지원 탭 전환(`underline` / `pill`), `flush`·모바일 가로 스크롤 허용.
@@ -231,7 +231,7 @@ Core Console은 매일 반복해서 쓰는 업무 도구다(impeccable 기준 **
 - **Avatar**: 프로필 이미지(`img`) + 로드 실패/미지정 시 이니셜 폴백, `xs`/`sm`/`md`/`lg`, `pill` 반경.
 - **Breadcrumb**: 순수 RSC 내비게이션(`nav > ol > li`), `aria-current="page"`, `/` 구분자.
 - **Accordion**: `single` / `multiple` 접기·펼치기, `ArrowUp`/`ArrowDown`/`Home`/`End` 키보드 내비게이션, `bordered`/`flush` 변형.
-- **DatePicker / DateRangePicker**: `Popover` 기반 7×6 키보드 캘린더 그리드(`YYYY-MM-DD`), 단일 날짜·범위 선택, `Field` 연동.
+- **DatePicker / DateRangePicker**: `Popover` 기반 7×6 키보드 캘린더 그리드(`YYYY-MM-DD`), 단일 날짜·범위 선택, `DateRangePicker` 빠른 기간 `presets` 단축 선택, `Field` 연동.
 - **Tag**: 제거 가능한(`×`) 활성 필터 칩(`neutral` / `primary` / `success` / `warning` / `danger`, `sm` / `md`).
 - **Progress**: `role="progressbar"` 사용률 바(`primary` / `success` / `warning` / `danger`, `indeterminate`, `tabular-nums`, 순수 RSC).
 - **Spinner**: `role="status"` 인라인 로딩 스피너(`sm` / `md` / `lg`, `prefers-reduced-motion` 대응, 순수 RSC).

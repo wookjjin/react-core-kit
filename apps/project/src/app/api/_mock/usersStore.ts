@@ -111,3 +111,30 @@ export function createMockUser(params: {
   store.users.push(nextUser);
   return { ...nextUser };
 }
+
+export function bulkUpdateMockUsers(params: {
+  ids: ReadonlyArray<string>;
+  role?: MockUserRecord['role'];
+  status?: MockUserRecord['status'];
+}): { updated: MockUserRecord[]; notFoundIds: string[] } {
+  const uniqueIds = Array.from(new Set(params.ids));
+  const updated: MockUserRecord[] = [];
+  const notFoundIds: string[] = [];
+
+  for (const id of uniqueIds) {
+    const target = getStore().users.find((user) => user.id === id);
+    if (!target) {
+      notFoundIds.push(id);
+      continue;
+    }
+    if (params.role !== undefined) {
+      target.role = params.role;
+    }
+    if (params.status !== undefined) {
+      target.status = params.status;
+    }
+    updated.push({ ...target });
+  }
+
+  return { updated, notFoundIds };
+}

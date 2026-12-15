@@ -68,4 +68,40 @@ describe('DatePicker & DateRangePicker (core)', () => {
     expect(screen.getByRole('button', { name: 'Forward month' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Sun' })).toBeInTheDocument();
   });
+
+  it('supports quick range presets and disables out-of-bounds presets', () => {
+    const onValueChange = vi.fn();
+    render(
+      <DateRangePicker
+        ariaLabel="청구 기간 프리셋"
+        minDate="2026-12-01"
+        presets={[
+          {
+            id: 'last-7',
+            label: '최근 7일',
+            range: { start: '2026-12-09', end: '2026-12-15' },
+          },
+          {
+            id: 'nov',
+            label: '지난달',
+            range: { start: '2026-11-01', end: '2026-11-30' },
+          },
+        ]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: '청구 기간 프리셋' });
+    fireEvent.click(trigger);
+
+    const novBtn = screen.getByRole('button', { name: '지난달' });
+    expect(novBtn).toBeDisabled();
+
+    const last7Btn = screen.getByRole('button', { name: '최근 7일' });
+    fireEvent.click(last7Btn);
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-12-09', end: '2026-12-15' });
+    expect(trigger).toHaveTextContent('2026-12-09 ~ 2026-12-15');
+    expect(screen.queryByRole('group', { name: '빠른 기간 선택' })).not.toBeInTheDocument();
+  });
 });
