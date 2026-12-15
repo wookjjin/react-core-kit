@@ -1,5 +1,5 @@
 export { AppNav } from './app-nav';
-export type { AppNavProps, ConsoleTheme } from './app-nav';
+export type { AppNavProps, ConsoleTheme, ConsoleThemeConfig } from './app-nav';
 
 export { AppToaster } from './app-toaster';
 export type { AppToasterProps } from './app-toaster';
@@ -9,3 +9,6 @@ export type { ProjectPanelProps } from './project-panel';
 
 export { ProjectPillSelect } from './project-pill-select';
 export type { ProjectPillSelectProps } from './project-pill-select';
+
+export { ThemeCustomizer } from './theme-customizer';
+export type { ThemeCustomizerProps } from './theme-customizer';
