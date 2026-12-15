@@ -90,3 +90,28 @@ export const bulkImportSchema = z.object({
 export const switchSessionRoleSchema = z.object({
   role: roleSchema,
 });
+
+const bulkUserIdsSchema = z
+  .array(
+    z
+      .string({ error: '유효한 사용자 ID가 필요합니다.' })
+      .trim()
+      .min(1, '유효한 사용자 ID가 필요합니다.'),
+    { error: '대상 멤버를 1명 이상 선택해 주세요.' },
+  )
+  .min(1, '대상 멤버를 1명 이상 선택해 주세요.')
+  .max(50, '한 번에 최대 50명까지 변경할 수 있습니다.')
+  .transform((ids) => Array.from(new Set(ids)));
+
+export const bulkUpdateUsersSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('role'),
+    ids: bulkUserIdsSchema,
+    role: roleSchema,
+  }),
+  z.object({
+    action: z.literal('status'),
+    ids: bulkUserIdsSchema,
+    status: userStatusSchema,
+  }),
+]);

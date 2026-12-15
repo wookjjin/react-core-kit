@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { MouseEventHandler, ReactNode, Ref } from 'react';
 import { Checkbox as HeadlessCheckbox, type CheckedState } from '@repo/headless/ui/checkbox';
 import { useOptionalFieldContext } from '@repo/headless/ui/field';
 import { useControllableState } from '@repo/headless/ui/shared';
@@ -24,6 +24,7 @@ export interface CheckboxProps {
   description?: ReactNode;
   ariaLabel?: string;
   ariaDescribedBy?: string;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   className?: string;
   ref?: Ref<HTMLButtonElement>;
 }
@@ -43,6 +44,7 @@ export function Checkbox({
   description,
   ariaLabel,
   ariaDescribedBy: ariaDescribedByProp,
+  onClick,
   className,
   ref,
 }: CheckboxProps) {
@@ -84,6 +86,7 @@ export function Checkbox({
         aria-describedby={resolvedDescribedBy}
         aria-invalid={resolvedInvalid ? true : undefined}
         data-invalid={resolvedInvalid ? '' : undefined}
+        onClick={onClick}
         className={styles.box}
       >
         <HeadlessCheckbox.Indicator className={styles.indicator}>

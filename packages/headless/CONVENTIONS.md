@@ -22,6 +22,7 @@ packages/headless/src/ui/
 │   ├── useDismissableLayer.ts     # 외부 클릭 & Escape 닫힘
 │   ├── useFloatingPosition.ts     # 뷰포트 클램핑·플립·ResizeObserver 위치 동기화
 │   ├── useFocusTrap.ts            # Tab / Shift+Tab 포커스 트랩 & 포커스 복원
+│   ├── useVirtualList.ts          # O(1) 고정 높이 윈도윙 & scrollToIndex
 │   ├── shared.test.tsx
 │   └── index.ts
 └── components/
@@ -82,6 +83,7 @@ Headless 컴포넌트는 클래스나 스타일을 직접 주입하지 않고, `
 - `data-highlighted`: 키보드/포인터로 강조된 항목에 `""`
 - `data-orientation`: `'horizontal' | 'vertical'` (방향성이 있는 Tabs, Slider 등)
 - `data-sort`: `'asc' | 'desc' | 'none'` (정렬 가능한 Table 헤더)
+- `@repo/core` CSS 격리: `tsdown` 빌드 시 `tokens.css`는 `@layer core.tokens`, `styles.css`는 `@layer core.components`로 캡슐화하여 소비자 앱(Tailwind 등)의 unlayered CSS가 `!important` 없이 우선 적용되도록 보장합니다.
 
 ---
 

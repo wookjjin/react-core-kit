@@ -40,6 +40,31 @@ export const RangePicker: Story = {
   ),
 };
 
+export const RangeWithPresets: Story = {
+  render: () => (
+    <div style={{ maxWidth: 300 }}>
+      <Field label="청구 기간 프리셋">
+        <DateRangePicker
+          defaultValue={{ start: '2026-12-09', end: '2026-12-15' }}
+          presets={[
+            {
+              id: 'last-7d',
+              label: '최근 7일',
+              range: { start: '2026-12-09', end: '2026-12-15' },
+            },
+            {
+              id: 'this-month',
+              label: '이번 달',
+              range: { start: '2026-12-01', end: '2026-12-31' },
+            },
+          ]}
+          onValueChange={fn()}
+        />
+      </Field>
+    </div>
+  ),
+};
+
 export const SelectAndClearDate: Story = {
   args: {
     defaultValue: '2026-12-08',

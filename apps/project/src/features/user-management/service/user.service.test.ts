@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { HttpError, type HttpClientInterface } from '@repo/headless/http';
 import type { UserDto } from '@/features/user-management/model/user.types';
 import { createUserService, filterUsersByRole } from './user.service';
+import {
+  buildUserQueryString,
+  DEFAULT_USER_QUERY,
+  parseUserQueryParams,
+} from './userQuery';
 
 function createFakeHttp(overrides: Partial<HttpClientInterface> = {}): HttpClientInterface {
   return {
@@ -227,5 +232,115 @@ describe('user.service', () => {
         resentAt: '2026-12-09T00:00:00.000Z',
       },
     });
+  });
+
+  it('validates bulkUpdateUsers, maps updated domain rows, and extracts 403 error', async () => {
+    const postSpy = vi
+      .fn()
+      .mockResolvedValueOnce({
+        updated: [
+          {
+            id: 'usr_2',
+            name: '이도현',
+            email: 'dohyun.lee@example.com',
+            role: 'admin',
+            status: 'active',
+            joined_at: '2025-04-03T11:20:00.000Z',
+          },
+        ],
+        notFoundIds: ['usr_999'],
+      })
+      .mockRejectedValueOnce(
+        new HttpError({
+          status: 403,
+          statusText: 'Forbidden',
+          url: '/users/bulk',
+          body: { code: 'FORBIDDEN', message: '이 작업을 수행할 권한이 없습니다.' },
+        }),
+      );
+
+    const service = createUserService(createFakeHttp({ post: postSpy }));
+
+    await expect(
+      service.bulkUpdateUsers({ action: 'role', ids: ['  '], role: 'admin' }),
+    ).resolves.toEqual({
+      ok: false,
+      errorCode: 'INVALID_IDS',
+      message: '대상 멤버를 1명 이상 선택해 주세요.',
+    });
+    expect(postSpy).not.toHaveBeenCalled();
+
+    const okResult = await service.bulkUpdateUsers({
+      action: 'role',
+      ids: ['usr_2', 'usr_2', 'usr_999'],
+      role: 'admin',
+    });
+    expect(postSpy).toHaveBeenCalledWith('/users/bulk', {
+      action: 'role',
+      ids: ['usr_2', 'usr_999'],
+      role: 'admin',
+    });
+    expect(okResult).toEqual({
+      ok: true,
+      data: {
+        updated: [
+          {
+            id: 'usr_2',
+            displayName: '이도현',
+            email: 'dohyun.lee@example.com',
+            role: 'admin',
+            roleLabel: '관리자',
+            status: 'active',
+            isActive: true,
+            joinedAtLabel: '2025-04-03',
+          },
+        ],
+        notFoundIds: ['usr_999'],
+      },
+    });
+
+    const forbidden = await service.bulkUpdateUsers({
+      action: 'status',
+      ids: ['usr_2'],
+      status: 'suspended',
+    });
+    expect(forbidden).toEqual({
+      ok: false,
+      errorCode: 'FORBIDDEN',
+      message: '이 작업을 수행할 권한이 없습니다.',
+    });
+  });
+
+  it('parses and serializes /users query params while ignoring invalid or default values', () => {
+    expect(parseUserQueryParams({})).toEqual(DEFAULT_USER_QUERY);
+    expect(
+      parseUserQueryParams({
+        role: 'invalid',
+        q: '  도현 ',
+        page: '-3',
+        sort: 'unknown:asc',
+      }),
+    ).toEqual({
+      role: 'all',
+      q: '도현',
+      page: 1,
+      sort: DEFAULT_USER_QUERY.sort,
+    });
+
+    const parsed = parseUserQueryParams({
+      role: 'manager',
+      q: 'kim',
+      page: '2',
+      sort: 'joinedAtLabel:desc',
+    });
+    expect(parsed).toEqual({
+      role: 'manager',
+      q: 'kim',
+      page: 2,
+      sort: { key: 'joinedAtLabel', direction: 'desc' },
+    });
+    expect(buildUserQueryString(parsed)).toBe('role=manager&q=kim&page=2&sort=joinedAtLabel%3Adesc');
+    expect(buildUserQueryString(DEFAULT_USER_QUERY)).toBe('');
+    expect(buildUserQueryString({ ...DEFAULT_USER_QUERY, sort: null })).toBe('sort=none');
   });
 });

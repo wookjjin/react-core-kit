@@ -31,3 +31,10 @@ export type {
   UseFloatingPositionOptions,
   UseFloatingPositionReturn,
 } from './useFloatingPosition';
+
+export { useVirtualList } from './useVirtualList';
+export type {
+  UseVirtualListOptions,
+  UseVirtualListReturn,
+  VirtualItem,
+} from './useVirtualList';

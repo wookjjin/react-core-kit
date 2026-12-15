@@ -158,6 +158,43 @@
   border-bottom: 1px solid var(--core-border-subtle);
 }
 
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--core-border-subtle);
+  background-color: var(--core-primary-soft);
+}
+
+.bulkCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--core-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.bulkActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.columnMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 156px;
+}
+
+.columnMenuFooter {
+  padding-top: 8px;
+  border-top: 1px solid var(--core-border-subtle);
+}
+
 .drawerSection {
   display: flex;
   flex-direction: column;
@@ -171,7 +208,8 @@
   }
 
   .quotaBar,
-  .activeFilters {
+  .activeFilters,
+  .bulkBar {
     padding-inline: 16px;
   }
 }

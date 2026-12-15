@@ -47,6 +47,12 @@ test.describe('Security Headers, SSR Billing, and Session RBAC', () => {
     expect(forbiddenPlanRes.status()).toBe(403);
     await expect(forbiddenPlanRes.json()).resolves.toMatchObject({ code: 'FORBIDDEN' });
 
+    const forbiddenBulkRes = await request.post('/api/users/bulk', {
+      data: { action: 'role', ids: ['usr_2'], role: 'member' },
+    });
+    expect(forbiddenBulkRes.status()).toBe(403);
+    await expect(forbiddenBulkRes.json()).resolves.toMatchObject({ code: 'FORBIDDEN' });
+
     const clearRes = await request.delete('/api/auth/session');
     expect(clearRes.status()).toBe(200);
 

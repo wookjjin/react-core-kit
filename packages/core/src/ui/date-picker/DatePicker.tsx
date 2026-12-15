@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { DatePicker as HeadlessDatePicker, getTodayDateKey } from '@repo/headless/ui/date-picker';
 import type { DateRange } from '@repo/headless/ui/date-picker';
 import { useOptionalFieldContext } from '@repo/headless/ui/field';
@@ -34,6 +35,13 @@ export interface DatePickerProps {
   className?: string;
 }
 
+export interface DateRangePreset {
+  id?: string;
+  label: string;
+  range: DateRange;
+  disabled?: boolean;
+}
+
 export interface DateRangePickerProps {
   id?: string;
   value?: DateRange;
@@ -42,6 +50,8 @@ export interface DateRangePickerProps {
   minDate?: string;
   maxDate?: string;
   disabledDates?: (dateKey: string) => boolean;
+  presets?: ReadonlyArray<DateRangePreset>;
+  presetsLabel?: string;
   weekStartsOn?: 0 | 1;
   locale?: string;
   placeholder?: string;
@@ -203,6 +213,8 @@ export function DateRangePicker({
   minDate,
   maxDate,
   disabledDates,
+  presets,
+  presetsLabel = '빠른 기간 선택',
   weekStartsOn = 0,
   locale,
   placeholder = '기간 선택',
@@ -225,11 +237,24 @@ export function DateRangePicker({
   const resolvedInvalid = invalid ?? field?.invalid ?? false;
   const resolvedDescribedBy = ariaDescribedBy ?? field?.describedBy;
 
+  const [open, setOpen] = useState(false);
+
   const [range, setRange] = useControllableState<DateRange>({
     prop: valueProp,
     defaultProp: defaultValue,
     onChange: onValueChange,
   });
+
+  const isPresetDisabled = (preset: DateRangePreset): boolean => {
+    if (preset.disabled) return true;
+    const endpoints = [preset.range.start, preset.range.end].filter((d): d is string => Boolean(d));
+    for (const dayKey of endpoints) {
+      if (minDate && dayKey < minDate) return true;
+      if (maxDate && dayKey > maxDate) return true;
+      if (disabledDates?.(dayKey)) return true;
+    }
+    return false;
+  };
 
   const hasRange = Boolean(range.start || range.end);
   const displayText = range.start
@@ -242,6 +267,8 @@ export function DateRangePicker({
     <div className={[styles.root, className].filter(Boolean).join(' ')}>
       <HeadlessDatePicker.Root
         mode="range"
+        open={open}
+        onOpenChange={setOpen}
         rangeValue={range}
         onRangeValueChange={setRange}
         minDate={minDate}
@@ -278,6 +305,30 @@ export function DateRangePicker({
 
         <HeadlessDatePicker.Portal>
           <HeadlessDatePicker.Content className={styles.content}>
+            {presets && presets.length > 0 ? (
+              <div className={styles.presetList} role="group" aria-label={presetsLabel}>
+                {presets.map((preset) => {
+                  const isActive =
+                    range.start === preset.range.start && range.end === preset.range.end;
+                  const presetDisabled = isPresetDisabled(preset);
+                  return (
+                    <button
+                      key={preset.id ?? preset.label}
+                      type="button"
+                      className={styles.presetBtn}
+                      disabled={presetDisabled}
+                      data-selected={isActive ? '' : undefined}
+                      onClick={() => {
+                        setRange(preset.range);
+                        setOpen(false);
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
             <HeadlessDatePicker.Header className={styles.header}>
               <HeadlessDatePicker.PrevButton className={styles.navBtn} aria-label={prevMonthLabel}>
                 <ChevronLeftIcon />

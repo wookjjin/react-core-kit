@@ -37,7 +37,7 @@ export { CopyButton } from './copy-button';
 export type { CopyButtonProps, CopyButtonSize, CopyButtonVariant } from './copy-button';
 
 export { DatePicker, DateRangePicker } from './date-picker';
-export type { DatePickerProps, DateRange, DateRangePickerProps } from './date-picker';
+export type { DatePickerProps, DateRange, DateRangePickerProps, DateRangePreset } from './date-picker';
 
 export { Dialog } from './dialog';
 export type { DialogProps, DialogSize } from './dialog';
@@ -97,7 +97,7 @@ export { Switch } from './switch';
 export type { SwitchProps } from './switch';
 
 export { Table } from './table';
-export type { CoreTableColumn, TableProps } from './table';
+export type { CoreTableColumn, TableProps, TableSortState, TableVirtualizedOptions } from './table';
 
 export { Tabs } from './tabs';
 export type { CoreTabItem, TabsProps, TabsVariant } from './tabs';

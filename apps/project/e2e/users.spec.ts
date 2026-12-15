@@ -103,4 +103,60 @@ test.describe('User Management (/users)', () => {
     await expect(page.getByText('멤버 계정을 다시 활성화했습니다.')).toBeVisible();
     await expect(page.getByText('활성', { exact: true }).first()).toBeVisible();
   });
+
+  test('persists query filters in URL across full reload', async ({ page }) => {
+    await page.goto('/users');
+
+    await page.getByRole('combobox', { name: '역할' }).click();
+    await page.getByRole('option', { name: '매니저' }).click();
+    await page.getByLabel('팀 멤버 검색').fill('이도현');
+
+    await expect(page).toHaveURL(/role=manager/);
+    await expect(page).toHaveURL(/q=/);
+
+    await page.reload();
+
+    await expect(page.getByLabel('팀 멤버 검색')).toHaveValue('이도현');
+    await expect(page.getByRole('button', { name: '이도현', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '김서연', exact: true })).not.toBeVisible();
+  });
+
+  test('supports Shift+Click multi-select bulk role change via /api/users/bulk and column visibility toggle', async ({
+    page,
+  }) => {
+    await page.goto('/users');
+
+    // Toggle column visibility for 가입일
+    await page.getByRole('button', { name: '컬럼 설정' }).click();
+    await page.getByRole('checkbox', { name: '가입일' }).click();
+    await expect(page.getByRole('columnheader', { name: '가입일' })).not.toBeVisible();
+
+    await page.getByRole('button', { name: '전체 표시' }).click();
+    await expect(page.getByRole('columnheader', { name: '가입일' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Select 이도현 + 박지우 via Shift+Click
+    await page.getByRole('checkbox', { name: '이도현 선택' }).click();
+    await page.getByRole('checkbox', { name: '박지우 선택' }).click({ modifiers: ['Shift'] });
+
+    const bulkRegion = page.getByRole('region', { name: '선택된 멤버 일괄 작업' });
+    await expect(bulkRegion).toBeVisible();
+    await expect(bulkRegion).toContainText('2명 선택됨');
+
+    const bulkResponsePromise = page.waitForResponse(
+      (res) => res.url().includes('/api/users/bulk') && res.request().method() === 'POST',
+    );
+    await bulkRegion.getByRole('button', { name: '역할 일괄 변경' }).click();
+    await page.getByRole('menuitem', { name: '매니저(으)로 변경' }).click();
+    const bulkResponse = await bulkResponsePromise;
+    expect(bulkResponse.status()).toBe(200);
+
+    await expect(page.getByText('2명의 역할을 변경했습니다.')).toBeVisible();
+    await expect(page.getByRole('combobox', { name: '박지우 권한' })).toContainText('매니저');
+
+    // Restore 박지우 original member role to keep mock store clean across retries
+    await page.getByRole('combobox', { name: '박지우 권한' }).click();
+    await page.getByRole('option', { name: '일반 멤버' }).click();
+    await expect(page.getByRole('combobox', { name: '박지우 권한' })).toContainText('일반 멤버');
+  });
 });

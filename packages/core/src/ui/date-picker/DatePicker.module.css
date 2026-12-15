@@ -261,3 +261,49 @@
   outline: 2px solid var(--core-primary);
   outline-offset: 1px;
 }
+
+.presetList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--core-border-subtle);
+}
+
+.presetBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-xs);
+  background-color: var(--core-surface);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.presetBtn:hover:not(:disabled):not([data-selected]) {
+  background-color: var(--core-surface-hover);
+}
+
+.presetBtn[data-selected] {
+  background-color: var(--core-primary-soft);
+  border-color: var(--core-primary);
+  color: var(--core-info-text);
+  font-weight: 600;
+}
+
+.presetBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.presetBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 1px;
+}

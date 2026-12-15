@@ -11,6 +11,7 @@ import { createStrictContext } from './createStrictContext';
 import { useDismissableLayer } from './useDismissableLayer';
 import { computeFloatingPosition, useFloatingPosition } from './useFloatingPosition';
 import { useFocusTrap } from './useFocusTrap';
+import { useVirtualList } from './useVirtualList';
 
 describe('headless/ui/shared', () => {
   afterEach(() => {
@@ -429,5 +430,95 @@ describe('headless/ui/shared', () => {
 
     unmount();
     expect(disconnectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('useVirtualList slices visible items, calculates spacers, and scrolls on scroll/scrollToIndex', () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    });
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+    function VirtualListDemo({ count = 100 }: { count?: number }) {
+      const containerRef = useRef<HTMLDivElement | null>(null);
+      const virtual = useVirtualList({
+        count,
+        itemHeight: 40,
+        overscan: 2,
+        scrollElementRef: containerRef,
+        fallbackViewportHeight: 200,
+      });
+
+      return (
+        <div>
+          <div
+            ref={(el) => {
+              containerRef.current = el;
+              if (el) {
+                Object.defineProperty(el, 'clientHeight', { value: 200, configurable: true });
+              }
+            }}
+            data-testid="vscroll"
+          >
+            <span data-testid="range">{`${virtual.startIndex}-${virtual.endIndex}`}</span>
+            <span data-testid="padding">{`${virtual.paddingStart},${virtual.paddingEnd},${virtual.totalSize}`}</span>
+            {virtual.virtualItems.map((item) => (
+              <div key={item.index} data-testid="vitem">
+                {item.index}
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={() => virtual.scrollToIndex(50, 'start')}>
+            JumpStart
+          </button>
+          <button type="button" onClick={() => virtual.scrollToIndex(50, 'center')}>
+            JumpCenter
+          </button>
+          <button type="button" onClick={() => virtual.scrollToIndex(50, 'end')}>
+            JumpEnd
+          </button>
+        </div>
+      );
+    }
+
+    const { rerender } = render(<VirtualListDemo count={100} />);
+
+    // viewportHeight 200 / itemHeight 40 = 5 visible items, overscan 2 -> 0..6 (7 items)
+    expect(screen.getByTestId('range')).toHaveTextContent('0-6');
+    expect(screen.getByTestId('padding')).toHaveTextContent('0,3720,4000');
+    expect(screen.getAllByTestId('vitem')).toHaveLength(7);
+
+    const scroller = screen.getByTestId('vscroll');
+    act(() => {
+      scroller.scrollTop = 400; // row 10 at top
+      scroller.dispatchEvent(new Event('scroll'));
+    });
+
+    // rawStart=10, visible=5, overscan=2 -> 8..16
+    expect(screen.getByTestId('range')).toHaveTextContent('8-16');
+    expect(screen.getByTestId('padding')).toHaveTextContent('320,3320,4000');
+
+    act(() => {
+      screen.getByRole('button', { name: 'JumpStart' }).click();
+    });
+    expect(scroller.scrollTop).toBe(2000);
+    expect(screen.getByTestId('range')).toHaveTextContent('48-56');
+
+    act(() => {
+      screen.getByRole('button', { name: 'JumpCenter' }).click();
+    });
+    // 50*40 - (200 - 40)/2 = 2000 - 80 = 1920
+    expect(scroller.scrollTop).toBe(1920);
+
+    act(() => {
+      screen.getByRole('button', { name: 'JumpEnd' }).click();
+    });
+    // 51*40 - 200 = 1840
+    expect(scroller.scrollTop).toBe(1840);
+
+    rerender(<VirtualListDemo count={0} />);
+    expect(screen.getByTestId('range')).toHaveTextContent('0--1');
+    expect(screen.getByTestId('padding')).toHaveTextContent('0,0,0');
+    expect(screen.queryAllByTestId('vitem')).toHaveLength(0);
   });
 });

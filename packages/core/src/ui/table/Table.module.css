@@ -21,6 +21,10 @@
   border-radius: 0;
 }
 
+.wrapperVirtualized {
+  overflow-y: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -32,6 +36,17 @@
 .headRow {
   background-color: var(--core-chrome);
   border-bottom: 1px solid var(--core-border);
+}
+
+.headSticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--core-chrome);
+}
+
+.selectCell {
+  width: 44px;
 }
 
 .th {
@@ -85,6 +100,20 @@
 
 .row:hover {
   background-color: var(--core-surface-hover);
+}
+
+.row[data-selected] {
+  background-color: var(--core-primary-soft);
+}
+
+.spacerRow {
+  border: 0;
+  pointer-events: none;
+}
+
+.spacerCell {
+  padding: 0;
+  border: 0;
 }
 
 .td {
