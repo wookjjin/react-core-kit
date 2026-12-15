@@ -31,36 +31,6 @@
   height: 100%;
 }
 
-.themeBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--core-border);
-  border-radius: var(--core-radius-sm);
-  background-color: var(--core-canvas);
-  color: var(--core-icon);
-  cursor: pointer;
-  flex: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.themeBtn:hover {
-  background-color: var(--core-surface-hover);
-  color: var(--core-text-strong);
-}
-
-.themeBtn:focus-visible {
-  outline: 2px solid var(--core-primary);
-  outline-offset: 2px;
-}
-
-.themeIcon {
-  flex: none;
-}
-
 .cmdBtn {
   display: inline-flex;
   align-items: center;

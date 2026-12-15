@@ -32,4 +32,20 @@ test.describe('WCAG 2.1 AA Accessibility Audit (axe-core)', () => {
       });
     }
   }
+
+  test('/users with ThemeCustomizer popover open has zero WCAG 2.1 AA violations', async ({
+    page,
+  }) => {
+    await page.goto('/users');
+    await page.getByRole('button', { name: '테마 설정' }).click();
+    await page.getByRole('button', { name: /Primary/ }).click();
+
+    await expect(page.getByRole('region', { name: 'Primary 강조색' })).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
 });

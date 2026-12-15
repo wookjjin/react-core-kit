@@ -4,6 +4,14 @@ import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { CommandPalette, type CoreCommandItem } from '@repo/core/ui';
+import {
+  applyThemeConfigToDocument,
+  DEFAULT_THEME_CONFIG,
+  resolveAppearance,
+  type ConsoleTheme,
+  type ConsoleThemeConfig,
+} from '@/shared/lib';
+import { ThemeCustomizer } from '@/shared/ui/theme-customizer';
 import styles from './AppNav.module.css';
 
 const NAV_ITEMS = [
@@ -13,70 +21,48 @@ const NAV_ITEMS = [
   { href: '/demo', label: '제품 데모' },
 ] as const;
 
-export type ConsoleTheme = 'light' | 'dark';
+export type { ConsoleTheme, ConsoleThemeConfig };
 
 export interface AppNavProps {
   initialTheme?: ConsoleTheme;
+  initialThemeConfig?: ConsoleThemeConfig;
 }
 
-const THEME_STORAGE_KEY = 'core-console-theme';
-
-function ThemeIcon({ theme }: { theme: ConsoleTheme }) {
-  if (theme === 'dark') {
-    return (
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className={styles.themeIcon}
-      >
-        <circle cx="8" cy="8" r="3.2" />
-        <path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={styles.themeIcon}
-    >
-      <path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z" />
-    </svg>
-  );
-}
-
-export function AppNav({ initialTheme = 'light' }: AppNavProps) {
+export function AppNav({
+  initialTheme = 'light',
+  initialThemeConfig,
+}: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [theme, setTheme] = useState<ConsoleTheme>(initialTheme);
+  const [themeConfig, setThemeConfig] = useState<ConsoleThemeConfig>(
+    () =>
+      initialThemeConfig ?? {
+        ...DEFAULT_THEME_CONFIG,
+        mode: initialTheme,
+      },
+  );
+  const [resolvedTheme, setResolvedTheme] = useState<ConsoleTheme>(initialTheme);
 
-  const toggleTheme = useCallback(() => {
-    const next: ConsoleTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    document.cookie = `${THEME_STORAGE_KEY}=${next}; path=/; max-age=31536000; samesite=lax`;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write errors in restricted browsing contexts.
-    }
-  }, [theme]);
+  const handleThemeConfigChange = useCallback((nextConfig: ConsoleThemeConfig) => {
+    setThemeConfig(nextConfig);
+    const nextResolved = applyThemeConfigToDocument(nextConfig, { skipTransition: true });
+    setResolvedTheme(nextResolved);
+  }, []);
+
+  const handleResetTheme = useCallback(() => {
+    handleThemeConfigChange(DEFAULT_THEME_CONFIG);
+  }, [handleThemeConfigChange]);
+
+  const toggleLightDark = useCallback(() => {
+    const currentResolved =
+      themeConfig.mode === 'system' ? resolveAppearance('system') : resolvedTheme;
+    const nextMode: ConsoleTheme = currentResolved === 'dark' ? 'light' : 'dark';
+    handleThemeConfigChange({
+      ...themeConfig,
+      mode: nextMode,
+    });
+  }, [handleThemeConfigChange, resolvedTheme, themeConfig]);
 
   const commandItems = useMemo<CoreCommandItem[]>(
     () => [
@@ -119,14 +105,14 @@ export function AppNav({ initialTheme = 'light' }: AppNavProps) {
       {
         id: 'toggle-theme',
         label: '라이트 / 다크 테마 전환',
-        description: '현재 콘솔 색상 테마를 전환합니다.',
+        description: '현재 콘솔 화면 모드를 즉시 전환합니다.',
         group: '환경 설정',
         shortcut: 'T',
-        keywords: ['theme', 'dark', 'light', '다크'],
-        onSelect: toggleTheme,
+        keywords: ['theme', 'dark', 'light', '다크', '팔레트'],
+        onSelect: toggleLightDark,
       },
     ],
-    [router, toggleTheme],
+    [router, toggleLightDark],
   );
 
   return (
@@ -151,14 +137,12 @@ export function AppNav({ initialTheme = 'light' }: AppNavProps) {
             );
           })}
         </div>
-        <button
-          type="button"
-          className={styles.themeBtn}
-          aria-label={theme === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환'}
-          onClick={toggleTheme}
-        >
-          <ThemeIcon theme={theme} />
-        </button>
+        <ThemeCustomizer
+          config={themeConfig}
+          resolvedTheme={resolvedTheme}
+          onChange={handleThemeConfigChange}
+          onReset={handleResetTheme}
+        />
         <button
           type="button"
           className={styles.cmdBtn}

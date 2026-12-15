@@ -50,12 +50,27 @@ test.describe('Navigation, CommandPalette, Theme, and Health', () => {
     await expect(page.getByRole('heading', { name: '구독 및 청구' })).toBeVisible();
   });
 
-  test('toggles light/dark theme and persists selection across reload', async ({ page }) => {
+  test('customizes theme via Palette popover without transition lag and persists across reload', async ({
+    page,
+  }) => {
     await page.goto('/users');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-primary', 'blue');
 
-    await page.getByRole('button', { name: '다크 테마로 전환' }).click();
+    await page.getByRole('button', { name: '테마 설정' }).click();
+    await page.getByRole('radio', { name: '다크 모드' }).click();
+
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme-switching');
+
+    // Switch preset to Emerald and customize radius to 0.625rem (lg)
+    await page.getByRole('button', { name: 'Default' }).click();
+    await page.getByRole('button', { name: 'Emerald' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-primary', 'emerald');
+
+    await page.getByRole('button', { name: /Radius/ }).click();
+    await page.getByRole('button', { name: /0\.625rem/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-radius', 'lg');
 
     const storedTheme = await page.evaluate(() =>
       window.localStorage.getItem('core-console-theme'),
@@ -64,9 +79,15 @@ test.describe('Navigation, CommandPalette, Theme, and Health', () => {
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-primary', 'emerald');
+    await expect(page.locator('html')).toHaveAttribute('data-radius', 'lg');
 
-    await page.getByRole('button', { name: '라이트 테마로 전환' }).click();
+    // Reset customization back to default light theme so state stays clean
+    await page.getByRole('button', { name: '테마 설정' }).click();
+    await page.getByRole('button', { name: '초기화' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-primary', 'blue');
+    await expect(page.locator('html')).toHaveAttribute('data-radius', 'md');
   });
 
   test('renders Korean 404 boundary page and navigates back to /users', async ({ page }) => {
