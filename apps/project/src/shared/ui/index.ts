@@ -10,5 +10,13 @@ export type { ProjectPanelProps } from './project-panel';
 export { ProjectPillSelect } from './project-pill-select';
 export type { ProjectPillSelectProps } from './project-pill-select';
 
+export { ConsoleSessionProvider, useConsoleSession } from './session-provider';
+export type {
+  ConsoleSessionContextValue,
+  ConsoleSessionProviderProps,
+} from './session-provider';
+
+export { SessionSwitcher } from './session-switcher';
+
 export { ThemeCustomizer } from './theme-customizer';
 export type { ThemeCustomizerProps } from './theme-customizer';

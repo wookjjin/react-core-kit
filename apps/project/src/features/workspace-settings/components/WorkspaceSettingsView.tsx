@@ -17,7 +17,7 @@ import {
   type CoreComboboxOption,
   type CoreStepItem,
 } from '@repo/core/ui';
-import { ProjectPanel } from '@/shared/ui';
+import { ProjectPanel, useConsoleSession } from '@/shared/ui';
 import { useWorkspaceSettings } from '@/features/workspace-settings/hooks/useWorkspaceSettings';
 import type {
   WorkspaceSettings,
@@ -55,6 +55,7 @@ export function WorkspaceSettingsView({
   initialSettings,
   initialError = null,
 }: WorkspaceSettingsViewProps) {
+  const { canManageSettings } = useConsoleSession();
   const { settings, saving, importing, error, saveSettings, runBulkImport } =
     useWorkspaceSettings(initialSettings);
   const { toast } = useToast();
@@ -128,6 +129,12 @@ export function WorkspaceSettingsView({
         ]}
       />
 
+      {!canManageSettings ? (
+        <Alert variant="info">
+          읽기 전용 권한: 좌석·팀 정책 저장 및 CSV 일괄 초대는 관리자(Admin) 세션에서만 실행할 수 있습니다.
+        </Alert>
+      ) : null}
+
       {displayError ? <Alert variant="danger">{displayError}</Alert> : null}
 
       <ProjectPanel
@@ -143,7 +150,7 @@ export function WorkspaceSettingsView({
               step={5}
               showMinMax
               value={seatLimit}
-              disabled={saving}
+              disabled={saving || !canManageSettings}
               onValueChange={setSeatLimit}
               formatValue={(value) => `${value}석`}
             />
@@ -154,7 +161,7 @@ export function WorkspaceSettingsView({
               step={5}
               showMinMax
               value={alertThresholdPct}
-              disabled={saving}
+              disabled={saving || !canManageSettings}
               onValueChange={setAlertThresholdPct}
               formatValue={(value) => `${value}%`}
             />
@@ -168,7 +175,7 @@ export function WorkspaceSettingsView({
               multiple
               options={TEAM_OPTIONS}
               value={defaultTeams}
-              disabled={saving}
+              disabled={saving || !canManageSettings}
               placeholder="팀 검색 또는 선택..."
               emptyMessage="일치하는 팀이 없습니다."
               onValueChange={(next) => setDefaultTeams(Array.isArray(next) ? next : [next])}
@@ -180,7 +187,7 @@ export function WorkspaceSettingsView({
             <div className={styles.actionRow}>
               <Button
                 variant="secondary"
-                disabled={!isDirty || saving}
+                disabled={!canManageSettings || !isDirty || saving}
                 onClick={handleResetPolicy}
               >
                 원래대로
@@ -188,7 +195,7 @@ export function WorkspaceSettingsView({
               <Button
                 variant="primary"
                 loading={saving}
-                disabled={!isDirty || defaultTeams.length === 0}
+                disabled={!canManageSettings || !isDirty || defaultTeams.length === 0}
                 onClick={() => {
                   void handleSavePolicy();
                 }}
@@ -227,6 +234,7 @@ export function WorkspaceSettingsView({
                   maxSize={1024 * 1024}
                   maxFiles={1}
                   multiple={false}
+                  disabled={!canManageSettings}
                   files={csvFiles}
                   onFilesChange={setCsvFiles}
                 />
@@ -234,7 +242,7 @@ export function WorkspaceSettingsView({
               <div className={styles.actionRow}>
                 <Button
                   variant="primary"
-                  disabled={csvFiles.length === 0}
+                  disabled={!canManageSettings || csvFiles.length === 0}
                   onClick={() => setWizardStep(1)}
                 >
                   다음 단계
@@ -276,7 +284,7 @@ export function WorkspaceSettingsView({
                 <Button
                   variant="primary"
                   loading={importing}
-                  disabled={!activeFile}
+                  disabled={!canManageSettings || !activeFile}
                   onClick={() => {
                     void handleBulkImport();
                   }}

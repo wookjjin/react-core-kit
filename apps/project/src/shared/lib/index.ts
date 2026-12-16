@@ -1,4 +1,16 @@
 export {
+  canManageBilling,
+  canManageSettings,
+  canManageUsers,
+  createDemoSessionForRole,
+  SESSION_COOKIE_NAME,
+  SESSION_ROLE_META,
+  SESSION_ROLES,
+  type ConsoleSession,
+  type SessionRole,
+  type SessionRoleMeta,
+} from './consoleSession';
+export {
   applyThemeConfigToDocument,
   applyWithoutTransitions,
   buildThemeCssSnippet,

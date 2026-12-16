@@ -6,18 +6,31 @@ import { POST as createUser } from '@/app/api/users/route';
 import {
   SESSION_COOKIE_NAME,
   createDemoSessionForRole,
+  resolveSessionFromCookieValue,
   signSessionToken,
   verifySessionToken,
 } from './auth';
 
 describe('HMAC Session Auth & RBAC Guard', () => {
   const originalRequireAuth = process.env.REQUIRE_AUTH;
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalSecret = process.env.SESSION_SECRET;
 
   afterEach(() => {
     if (originalRequireAuth === undefined) {
       delete process.env.REQUIRE_AUTH;
     } else {
       process.env.REQUIRE_AUTH = originalRequireAuth;
+    }
+    if (originalNodeEnv === undefined) {
+      delete (process.env as Record<string, string | undefined>).NODE_ENV;
+    } else {
+      (process.env as Record<string, string | undefined>).NODE_ENV = originalNodeEnv;
+    }
+    if (originalSecret === undefined) {
+      delete process.env.SESSION_SECRET;
+    } else {
+      process.env.SESSION_SECRET = originalSecret;
     }
   });
 
@@ -144,5 +157,47 @@ describe('HMAC Session Auth & RBAC Guard', () => {
     );
     expect(clearRes.status).toBe(200);
     expect(clearRes.headers.get('set-cookie')).toContain('Max-Age=0');
+  });
+
+  it('rejects expired session tokens via exp claim verification', () => {
+    const token = signSessionToken(createDemoSessionForRole('admin'), {
+      nowMs: 1_000,
+      ttlMs: 5_000,
+    });
+
+    expect(verifySessionToken(token, 5_999)).toEqual({
+      userId: 'usr_1',
+      name: '김서연',
+      role: 'admin',
+    });
+    expect(verifySessionToken(token, 6_000)).toBeNull();
+    expect(verifySessionToken(token, 6_500)).toBeNull();
+
+    expect(resolveSessionFromCookieValue(token, 5_999)).toEqual({
+      userId: 'usr_1',
+      name: '김서연',
+      role: 'admin',
+      isDemoFallback: false,
+    });
+    expect(resolveSessionFromCookieValue(token, 7_000)).toBeNull();
+    expect(resolveSessionFromCookieValue(null, 7_000)).toMatchObject({
+      role: 'admin',
+      isDemoFallback: true,
+    });
+  });
+
+  it('fails fast in production when REQUIRE_AUTH=true without a strong SESSION_SECRET', () => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    process.env.REQUIRE_AUTH = 'true';
+    delete process.env.SESSION_SECRET;
+
+    expect(() => signSessionToken(createDemoSessionForRole('admin'))).toThrow(/SESSION_SECRET/);
+
+    process.env.SESSION_SECRET = 'too-short-secret';
+    expect(() => signSessionToken(createDemoSessionForRole('admin'))).toThrow(/SESSION_SECRET/);
+
+    process.env.SESSION_SECRET = '0123456789abcdef0123456789abcdef';
+    const token = signSessionToken(createDemoSessionForRole('manager'));
+    expect(verifySessionToken(token)).toMatchObject({ role: 'manager' });
   });
 });

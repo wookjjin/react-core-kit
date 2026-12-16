@@ -12,6 +12,7 @@ import {
   type ConsoleThemeConfig,
 } from '@/shared/lib';
 import { ThemeCustomizer } from '@/shared/ui/theme-customizer';
+import { SessionSwitcher } from '@/shared/ui/session-switcher';
 import styles from './AppNav.module.css';
 
 const NAV_ITEMS = [
@@ -137,6 +138,7 @@ export function AppNav({
             );
           })}
         </div>
+        <SessionSwitcher />
         <ThemeCustomizer
           config={themeConfig}
           resolvedTheme={resolvedTheme}

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
+import { withApiObservability } from '@/app/api/_lib/observability';
 
 export const dynamic = 'force-dynamic';
 
 /** Container / load-balancer liveness health check endpoint. */
-export async function GET() {
-  return NextResponse.json(
+export const GET = withApiObservability({ route: '/api/health' }, async () =>
+  NextResponse.json(
     {
       status: 'ok',
       service: 'core-console',
@@ -17,5 +18,5 @@ export async function GET() {
         'Cache-Control': 'no-store',
       },
     },
-  );
-}
+  ),
+);

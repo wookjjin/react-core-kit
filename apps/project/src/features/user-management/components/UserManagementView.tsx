@@ -34,7 +34,7 @@ import {
   type CoreTableColumn,
   type TableSortState,
 } from '@repo/core/ui';
-import { ProjectPanel, ProjectPillSelect } from '@/shared/ui';
+import { ProjectPanel, ProjectPillSelect, useConsoleSession } from '@/shared/ui';
 import { useUserManagement } from '@/features/user-management/hooks/useUserManagement';
 import { useUserQuerySync } from '@/features/user-management/hooks/useUserQuerySync';
 import {
@@ -103,6 +103,8 @@ export function UserManagementView({
   initialError = null,
   initialQuery = DEFAULT_USER_QUERY,
 }: UserManagementViewProps) {
+  const { canManageUsers } = useConsoleSession();
+
   const {
     users,
     totalCount,
@@ -251,7 +253,7 @@ export function UserManagementView({
           <Select<UserRole>
             options={ROLE_EDIT_OPTIONS}
             value={row.role}
-            disabled={pendingIds.has(row.id)}
+            disabled={!canManageUsers || pendingIds.has(row.id)}
             ariaLabel={`${row.displayName} 권한`}
             onValueChange={(nextRole) => {
               void changeRole(row.id, nextRole).then((ok) => {
@@ -309,7 +311,7 @@ export function UserManagementView({
                 id: 'resend-invite',
                 label: '초대 메일 재전송',
                 separatorBefore: true,
-                disabled: row.status !== 'invited' || pendingIds.has(row.id),
+                disabled: !canManageUsers || row.status !== 'invited' || pendingIds.has(row.id),
                 onSelect: () => {
                   void resendInvite(row.id).then((ok) => {
                     if (ok) {
@@ -327,7 +329,7 @@ export function UserManagementView({
                     id: 'activate-user',
                     label: '계정 다시 활성화',
                     separatorBefore: true,
-                    disabled: pendingIds.has(row.id),
+                    disabled: !canManageUsers || pendingIds.has(row.id),
                     onSelect: () => {
                       void activateUser(row.id).then((ok) => {
                         if (ok) {
@@ -345,6 +347,7 @@ export function UserManagementView({
                     label: '계정 정지',
                     danger: true,
                     separatorBefore: true,
+                    disabled: !canManageUsers,
                     onSelect: () => setSuspendTarget(row),
                   },
             ]}
@@ -352,7 +355,7 @@ export function UserManagementView({
         ),
       },
     ],
-    [activateUser, changeRole, pendingIds, resendInvite, toast],
+    [activateUser, canManageUsers, changeRole, pendingIds, resendInvite, toast],
   );
 
   const searchedUsers = useMemo(() => {
@@ -508,7 +511,11 @@ export function UserManagementView({
             size="md"
             title="새 멤버 초대"
             description="초대할 멤버의 이름, 이메일, 초기 역할을 입력하세요."
-            trigger={<Button variant="primary">멤버 초대</Button>}
+            trigger={
+              <Button variant="primary" disabled={!canManageUsers}>
+                멤버 초대
+              </Button>
+            }
             footer={
               <>
                 <Button variant="secondary" onClick={() => handleInviteOpenChange(false)}>
@@ -619,6 +626,11 @@ export function UserManagementView({
         </div>
       }
     >
+      {!canManageUsers && (
+        <Alert variant="info" flush>
+          읽기 전용 세션(일반 멤버): 멤버 초대·권한 변경·계정 정지는 관리자 또는 매니저 권한이 필요합니다.
+        </Alert>
+      )}
       {displayError && (
         <Alert variant="danger" flush>
           {displayError}
@@ -660,7 +672,7 @@ export function UserManagementView({
           ) : null}
         </div>
       ) : null}
-      {validSelectedRowIds.length > 0 ? (
+      {canManageUsers && validSelectedRowIds.length > 0 ? (
         <div
           className={styles.bulkBar}
           role="region"
@@ -716,7 +728,7 @@ export function UserManagementView({
       ) : null}
       <Table
         borderless
-        selectable
+        selectable={canManageUsers}
         selectedRowIds={validSelectedRowIds}
         onSelectedRowIdsChange={setSelectedRowIds}
         getRowSelectLabel={(row) => `${row.displayName} 선택`}
@@ -774,6 +786,7 @@ export function UserManagementView({
               {detailUser.status === 'suspended' ? (
                 <Button
                   variant="primary"
+                  disabled={!canManageUsers}
                   loading={updatingId === detailUser.id}
                   onClick={() => {
                     const target = detailUser;
@@ -791,7 +804,11 @@ export function UserManagementView({
                   계정 다시 활성화
                 </Button>
               ) : (
-                <Button variant="danger" onClick={() => setSuspendTarget(detailUser)}>
+                <Button
+                  variant="danger"
+                  disabled={!canManageUsers}
+                  onClick={() => setSuspendTarget(detailUser)}
+                >
                   계정 정지
                 </Button>
               )}

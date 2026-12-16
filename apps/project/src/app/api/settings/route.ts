@@ -1,38 +1,42 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
+import { withApiObservability } from '@/app/api/_lib/observability';
 import { settingsRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { updateWorkspaceSettingsSchema } from '@/app/api/_lib/schemas';
 
-export async function GET() {
-  return NextResponse.json(await settingsRepository.get());
-}
+export const GET = withApiObservability({ route: '/api/settings' }, async () =>
+  NextResponse.json(await settingsRepository.get()),
+);
 
-export async function PATCH(request: Request) {
-  const auth = requireRole(request, ['admin']);
-  if (!auth.ok) {
-    return auth.response;
-  }
-
-  const parsed = await parseValidatedBody(request, updateWorkspaceSettingsSchema, (issue) => {
-    const field = issue.path[0];
-    if (field === 'seatLimit') {
-      return { code: 'INVALID_SEAT_LIMIT', message: issue.message };
+export const PATCH = withApiObservability(
+  { route: '/api/settings', mutating: true },
+  async (request) => {
+    const auth = requireRole(request, ['admin']);
+    if (!auth.ok) {
+      return auth.response;
     }
-    if (field === 'alertThresholdPct') {
-      return { code: 'INVALID_THRESHOLD', message: issue.message };
+
+    const parsed = await parseValidatedBody(request, updateWorkspaceSettingsSchema, (issue) => {
+      const field = issue.path[0];
+      if (field === 'seatLimit') {
+        return { code: 'INVALID_SEAT_LIMIT', message: issue.message };
+      }
+      if (field === 'alertThresholdPct') {
+        return { code: 'INVALID_THRESHOLD', message: issue.message };
+      }
+      return { code: 'INVALID_TEAMS', message: '기본 배정 팀을 최소 1개 이상 선택해 주세요.' };
+    });
+    if (!parsed.ok) {
+      return parsed.response;
     }
-    return { code: 'INVALID_TEAMS', message: '기본 배정 팀을 최소 1개 이상 선택해 주세요.' };
-  });
-  if (!parsed.ok) {
-    return parsed.response;
-  }
 
-  const updated = await settingsRepository.update({
-    seatLimit: parsed.data.seatLimit,
-    alertThresholdPct: parsed.data.alertThresholdPct,
-    defaultTeams: parsed.data.defaultTeams,
-  });
+    const updated = await settingsRepository.update({
+      seatLimit: parsed.data.seatLimit,
+      alertThresholdPct: parsed.data.alertThresholdPct,
+      defaultTeams: parsed.data.defaultTeams,
+    });
 
-  return NextResponse.json(updated);
-}
+    return NextResponse.json(updated);
+  },
+);

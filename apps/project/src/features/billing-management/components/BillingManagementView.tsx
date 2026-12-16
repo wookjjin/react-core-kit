@@ -16,7 +16,7 @@ import {
   type CoreTableColumn,
   type DateRange,
 } from '@repo/core/ui';
-import { ProjectPanel } from '@/shared/ui';
+import { ProjectPanel, useConsoleSession } from '@/shared/ui';
 import {
   BillingDetailDrawer,
   BillingOwnerButton,
@@ -55,6 +55,8 @@ export function BillingManagementView({
   initialAccounts,
   initialError = null,
 }: BillingManagementViewProps) {
+  const { canManageBilling } = useConsoleSession();
+
   const {
     allAccounts,
     accounts,
@@ -220,6 +222,11 @@ export function BillingManagementView({
         />
       ) : (
         <>
+          {!canManageBilling && (
+            <Alert variant="info" flush>
+              읽기 전용 권한: 구독 요금제 변경은 관리자(Admin) 세션에서만 실행할 수 있습니다.
+            </Alert>
+          )}
           {error && (
             <Alert variant="danger" flush>
               {error}
@@ -287,6 +294,7 @@ export function BillingManagementView({
           if (!next) setDetailAccountId(null);
         }}
         updating={Boolean(detailAccount && updatingId === detailAccount.accountId)}
+        readOnly={!canManageBilling}
         onChangePlan={handleChangePlan}
       />
     </ProjectPanel>

@@ -1,34 +1,44 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import {
+  createDemoSessionForRole as createSharedDemoSession,
+  SESSION_COOKIE_NAME,
+  type ConsoleSession,
+  type SessionRole,
+} from '@/shared/lib';
 
-export const SESSION_COOKIE_NAME = 'core-console-session';
+export { SESSION_COOKIE_NAME, type ConsoleSession, type SessionRole };
 
-export type SessionRole = 'admin' | 'manager' | 'member';
-
-export interface ConsoleSession {
-  userId: string;
-  name: string;
-  role: SessionRole;
-  isDemoFallback: boolean;
-}
+export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const MIN_PRODUCTION_SECRET_LENGTH = 32;
+const DEV_FALLBACK_SECRET = 'core-console-dev-session-secret';
 
 interface SignedSessionPayload {
   userId: string;
   name: string;
   role: SessionRole;
   iat: number;
+  exp: number;
 }
 
 const VALID_ROLES = new Set<SessionRole>(['admin', 'manager', 'member']);
 
-const DEMO_USERS_BY_ROLE: Record<SessionRole, { userId: string; name: string }> = {
-  admin: { userId: 'usr_1', name: '김서연' },
-  manager: { userId: 'usr_2', name: '이도현' },
-  member: { userId: 'usr_3', name: '박지우' },
-};
-
 function getSessionSecret(): string {
-  return process.env.SESSION_SECRET ?? 'core-console-dev-session-secret';
+  const configured = process.env.SESSION_SECRET?.trim();
+  if (process.env.NODE_ENV === 'production' && process.env.REQUIRE_AUTH === 'true') {
+    if (
+      !configured ||
+      configured.length < MIN_PRODUCTION_SECRET_LENGTH ||
+      configured === DEV_FALLBACK_SECRET
+    ) {
+      throw new Error(
+        `SESSION_SECRET must be configured (>= ${MIN_PRODUCTION_SECRET_LENGTH} chars) in production when REQUIRE_AUTH=true.`,
+      );
+    }
+    return configured;
+  }
+
+  return configured || DEV_FALLBACK_SECRET;
 }
 
 function hmacSign(encodedPayload: string): string {
@@ -37,30 +47,41 @@ function hmacSign(encodedPayload: string): string {
     .digest('base64url');
 }
 
-export function createDemoSessionForRole(role: SessionRole): Omit<ConsoleSession, 'isDemoFallback'> {
-  const persona = DEMO_USERS_BY_ROLE[role];
+export function createDemoSessionForRole(
+  role: SessionRole,
+): Omit<ConsoleSession, 'isDemoFallback'> {
+  const session = createSharedDemoSession(role, false);
   return {
-    userId: persona.userId,
-    name: persona.name,
-    role,
+    userId: session.userId,
+    name: session.name,
+    role: session.role,
   };
 }
 
-/** Signs session claims with HMAC-SHA256 for HttpOnly cookie storage. */
-export function signSessionToken(session: Omit<ConsoleSession, 'isDemoFallback'>): string {
+/** Signs session claims with HMAC-SHA256 (`iat` + `exp`) for HttpOnly cookie storage. */
+export function signSessionToken(
+  session: Omit<ConsoleSession, 'isDemoFallback'>,
+  options?: { ttlMs?: number; nowMs?: number },
+): string {
+  const iat = options?.nowMs ?? Date.now();
+  const ttlMs = options?.ttlMs ?? SESSION_TTL_MS;
   const payload: SignedSessionPayload = {
     userId: session.userId,
     name: session.name,
     role: session.role,
-    iat: Date.now(),
+    iat,
+    exp: iat + ttlMs,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = hmacSign(encodedPayload);
   return `${encodedPayload}.${signature}`;
 }
 
-/** Verifies HMAC-SHA256 session token using constant-time comparison. */
-export function verifySessionToken(token: string): Omit<ConsoleSession, 'isDemoFallback'> | null {
+/** Verifies HMAC-SHA256 signature and `exp` deadline using constant-time comparison. */
+export function verifySessionToken(
+  token: string,
+  nowMs = Date.now(),
+): Omit<ConsoleSession, 'isDemoFallback'> | null {
   const parts = token.split('.');
   if (parts.length !== 2) {
     return null;
@@ -87,7 +108,13 @@ export function verifySessionToken(token: string): Omit<ConsoleSession, 'isDemoF
       typeof parsed.name !== 'string' ||
       !parsed.name ||
       typeof parsed.role !== 'string' ||
-      !VALID_ROLES.has(parsed.role as SessionRole)
+      !VALID_ROLES.has(parsed.role as SessionRole) ||
+      typeof parsed.iat !== 'number' ||
+      !Number.isFinite(parsed.iat) ||
+      typeof parsed.exp !== 'number' ||
+      !Number.isFinite(parsed.exp) ||
+      parsed.exp <= parsed.iat ||
+      nowMs >= parsed.exp
     ) {
       return null;
     }
@@ -124,21 +151,43 @@ export function parseCookieValue(cookieHeader: string | null, name: string): str
   return null;
 }
 
+export function resolveSessionFromCookieValue(
+  token: string | null | undefined,
+  nowMs = Date.now(),
+): ConsoleSession | null {
+  if (token) {
+    const verified = verifySessionToken(token, nowMs);
+    if (!verified) {
+      return null;
+    }
+    return {
+      ...verified,
+      isDemoFallback: false,
+    };
+  }
+
+  if (process.env.REQUIRE_AUTH === 'true') {
+    return null;
+  }
+
+  return createSharedDemoSession('admin', true);
+}
+
 export type SessionResolution =
   | { ok: true; session: ConsoleSession }
   | { ok: false; response: NextResponse<{ code: string; message: string }> };
 
-/** Resolves signed cookie session or falls back to demo admin unless tampered or REQUIRE_AUTH=true. */
-export function resolveSession(request: Request): SessionResolution {
+/** Resolves signed cookie session or falls back to demo admin unless expired/tampered or REQUIRE_AUTH=true. */
+export function resolveSession(request: Request, nowMs = Date.now()): SessionResolution {
   const token = parseCookieValue(request.headers.get('cookie'), SESSION_COOKIE_NAME);
 
   if (token !== null) {
-    const verified = verifySessionToken(token);
+    const verified = verifySessionToken(token, nowMs);
     if (!verified) {
       return {
         ok: false,
         response: NextResponse.json(
-          { code: 'UNAUTHORIZED', message: '유효하지 않은 세션입니다. 다시 로그인해 주세요.' },
+          { code: 'UNAUTHORIZED', message: '유효하지 않거나 만료된 세션입니다. 다시 로그인해 주세요.' },
           { status: 401 },
         ),
       };
@@ -164,10 +213,7 @@ export function resolveSession(request: Request): SessionResolution {
 
   return {
     ok: true,
-    session: {
-      ...createDemoSessionForRole('admin'),
-      isDemoFallback: true,
-    },
+    session: createSharedDemoSession('admin', true),
   };
 }
 
@@ -212,7 +258,7 @@ export function buildSessionSetCookieHeader(request: Request, token: string): st
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
-    'Max-Age=86400',
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
   ];
   if (process.env.NODE_ENV === 'production' && isSecureRequest(request)) {
     parts.push('Secure');

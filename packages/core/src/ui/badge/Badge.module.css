@@ -19,7 +19,7 @@
 
 .neutral {
   background-color: var(--core-surface-hover);
-  color: var(--core-text-muted);
+  color: var(--core-text);
 }
 
 .success {
