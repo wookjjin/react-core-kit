@@ -16,3 +16,7 @@ next-env.d.ts
 .DS_Store
 .agents
 apps/project/AGENTS.md
+apps/project/data/
+*.db
+*.db-wal
+*.db-shm

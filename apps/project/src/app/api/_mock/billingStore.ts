@@ -26,7 +26,7 @@ export const PLAN_PRICE_USD: Record<MockBillingPlan, number> = {
   Enterprise: 490,
 };
 
-const INITIAL_ACCOUNTS: MockBillingAccountRecord[] = [
+export const INITIAL_MOCK_BILLING_ACCOUNTS: ReadonlyArray<MockBillingAccountRecord> = [
   {
     accountId: 'bil_101',
     ownerDisplayName: '김서연',
@@ -97,7 +97,7 @@ function cloneAccount(account: MockBillingAccountRecord): MockBillingAccountReco
 function getStore(): MockBillingStoreState {
   if (!globalStoreHost[STORE_KEY]) {
     globalStoreHost[STORE_KEY] = {
-      accounts: INITIAL_ACCOUNTS.map(cloneAccount),
+      accounts: INITIAL_MOCK_BILLING_ACCOUNTS.map(cloneAccount),
     };
   }
   return globalStoreHost[STORE_KEY];

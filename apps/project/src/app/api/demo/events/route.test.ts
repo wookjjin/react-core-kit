@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { getAuditSubscriberCountForTests } from '@/app/api/_db/auditBus';
+import { auditLogRepository } from '@/app/api/_lib/repositories';
 import { GET, dynamic } from './route';
 
 describe('GET /api/demo/events', () => {
@@ -33,5 +35,44 @@ describe('GET /api/demo/events', () => {
     expect(text).not.toContain('id: 3\n');
     expect(text).toContain('id: 4\nevent: audit');
     expect(text).toContain('id: 5\nevent: complete');
+  });
+
+  it('pushes newly appended audit events in real time on mode=live and cleans up listener on abort', async () => {
+    const controller = new AbortController();
+    const response = await GET(
+      new Request('http://127.0.0.1:3000/api/demo/events?mode=live&lastEventId=5&heartbeatMs=1000', {
+        signal: controller.signal,
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBeTruthy();
+    expect(getAuditSubscriberCountForTests()).toBe(1);
+
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+
+    // Read initial connected comment frame
+    const firstChunk = await reader.read();
+    expect(decoder.decode(firstChunk.value)).toContain(': connected');
+
+    const appended = await auditLogRepository.append({
+      actor: '김서연',
+      actorRole: 'admin',
+      resource: 'users',
+      action: '실시간 SSE 푸시 테스트',
+      target: 'usr_99',
+      tone: 'primary',
+      requestId: 'req-live-sse-test',
+    });
+
+    const pushedChunk = await reader.read();
+    const pushedText = decoder.decode(pushedChunk.value);
+    expect(pushedText).toContain(`id: ${appended.id}\nevent: audit`);
+    expect(pushedText).toContain('실시간 SSE 푸시 테스트');
+
+    controller.abort();
+    await reader.cancel();
+    expect(getAuditSubscriberCountForTests()).toBe(0);
   });
 });

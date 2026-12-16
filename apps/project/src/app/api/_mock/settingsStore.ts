@@ -23,7 +23,7 @@ export const ALLOWED_WORKSPACE_TEAMS = new Set<MockWorkspaceTeamId>([
   'finance',
 ]);
 
-const INITIAL_SETTINGS: MockWorkspaceSettingsRecord = {
+export const INITIAL_MOCK_WORKSPACE_SETTINGS: MockWorkspaceSettingsRecord = {
   workspaceName: 'Core Workspace',
   seatLimit: 20,
   alertThresholdPct: 80,
@@ -53,7 +53,7 @@ function cloneSettings(record: MockWorkspaceSettingsRecord): MockWorkspaceSettin
 function getStore(): MockSettingsStoreState {
   if (!globalStoreHost[STORE_KEY]) {
     globalStoreHost[STORE_KEY] = {
-      settings: cloneSettings(INITIAL_SETTINGS),
+      settings: cloneSettings(INITIAL_MOCK_WORKSPACE_SETTINGS),
     };
   }
   return globalStoreHost[STORE_KEY];

@@ -3,10 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SseSubscription } from '@repo/headless/http';
 import { clientRequest } from '@/shared/request/client';
-import type { DemoAuditEvent, SseDemoStatus } from '@/features/product-demo/model/sseDemo.types';
+import type {
+  DemoAuditEvent,
+  SseDemoMode,
+  SseDemoStatus,
+} from '@/features/product-demo/model/sseDemo.types';
 import { createSseDemoService } from '@/features/product-demo/service/sseDemo.service';
 
 export function useSseDemo() {
+  const [mode, setModeState] = useState<SseDemoMode>('batch');
   const [status, setStatus] = useState<SseDemoStatus>('idle');
   const [events, setEvents] = useState<DemoAuditEvent[]>([]);
   const [lastEventId, setLastEventId] = useState<string | undefined>(undefined);
@@ -25,7 +30,7 @@ export function useSseDemo() {
   }, []);
 
   const connect = useCallback(
-    (resumeFromId?: string) => {
+    (resumeFromId?: string, targetMode: SseDemoMode = mode) => {
       runTokenRef.current += 1;
       const token = runTokenRef.current;
 
@@ -42,7 +47,8 @@ export function useSseDemo() {
 
       subscriptionRef.current = service.subscribeAuditStream({
         lastEventId: resumeFromId,
-        intervalMs: 280,
+        intervalMs: targetMode === 'batch' ? 280 : undefined,
+        mode: targetMode,
         onOpen: () => {
           if (token !== runTokenRef.current) return;
           setStatus('streaming');
@@ -71,16 +77,25 @@ export function useSseDemo() {
         },
       });
     },
-    [service],
+    [mode, service],
   );
 
+  const setMode = useCallback((nextMode: SseDemoMode) => {
+    runTokenRef.current += 1;
+    subscriptionRef.current?.close();
+    subscriptionRef.current = null;
+    setModeState(nextMode);
+    setError(null);
+    setStatus('idle');
+  }, []);
+
   const start = useCallback(() => {
-    connect(undefined);
-  }, [connect]);
+    connect(undefined, mode);
+  }, [connect, mode]);
 
   const resume = useCallback(() => {
-    connect(lastEventId);
-  }, [connect, lastEventId]);
+    connect(lastEventId, mode);
+  }, [connect, lastEventId, mode]);
 
   const stop = useCallback(() => {
     runTokenRef.current += 1;
@@ -100,6 +115,8 @@ export function useSseDemo() {
   }, []);
 
   return {
+    mode,
+    setMode,
     status,
     events,
     lastEventId,

@@ -1,5 +1,7 @@
 export type DemoAuditTone = 'neutral' | 'success' | 'warning' | 'danger';
 
+export type SseDemoMode = 'batch' | 'live';
+
 export type SseDemoStatus =
   | 'idle'
   | 'connecting'

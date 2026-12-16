@@ -12,12 +12,14 @@ describe('GET /api/health', () => {
     const body = (await response.json()) as {
       status: string;
       service: string;
+      storage: string;
       timestamp: string;
       uptimeSeconds: number;
     };
 
     expect(body.status).toBe('ok');
     expect(body.service).toBe('core-console');
+    expect(body.storage).toBe('memory');
     expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
     expect(typeof body.uptimeSeconds).toBe('number');
     expect(body.uptimeSeconds).toBeGreaterThanOrEqual(0);

@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
 import { withApiObservability } from '@/app/api/_lib/observability';
-import { userRepository } from '@/app/api/_lib/repositories';
+import { auditLogRepository, userRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { bulkUpdateUsersSchema } from '@/app/api/_lib/schemas';
 
 /** Bulk-updates member roles or statuses with Zod validation and session RBAC enforcement. */
 export const POST = withApiObservability(
   { route: '/api/users/bulk', mutating: true },
-  async (request) => {
+  async (request, _context, { requestId }) => {
     const auth = requireRole(request, ['admin', 'manager']);
     if (!auth.ok) {
       return auth.response;
@@ -44,6 +44,16 @@ export const POST = withApiObservability(
         { status: 404 },
       );
     }
+
+    await auditLogRepository.append({
+      actor: auth.session.name,
+      actorRole: auth.session.role,
+      resource: 'users',
+      action: `일괄 변경 (${payload.action}: ${payload.action === 'role' ? payload.role : payload.status})`,
+      target: `${result.updated.length}명`,
+      tone: 'primary',
+      requestId,
+    });
 
     return NextResponse.json(result);
   },

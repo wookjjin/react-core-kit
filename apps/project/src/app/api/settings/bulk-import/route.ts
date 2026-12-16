@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
 import { withApiObservability } from '@/app/api/_lib/observability';
-import { settingsRepository } from '@/app/api/_lib/repositories';
+import { auditLogRepository, settingsRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { bulkImportSchema } from '@/app/api/_lib/schemas';
 
 export const POST = withApiObservability(
   { route: '/api/settings/bulk-import', mutating: true },
-  async (request) => {
+  async (request, _context, { requestId }) => {
     const auth = requireRole(request, ['admin']);
     if (!auth.ok) {
       return auth.response;
@@ -27,6 +27,16 @@ export const POST = withApiObservability(
     const updated = await settingsRepository.recordBulkImport({
       fileName: parsed.data.fileName,
       importedCount: parsed.data.rowCount,
+    });
+
+    await auditLogRepository.append({
+      actor: auth.session.name,
+      actorRole: auth.session.role,
+      resource: 'settings',
+      action: `CSV 일괄 초대 기록 (${parsed.data.rowCount}건)`,
+      target: parsed.data.fileName,
+      tone: 'success',
+      requestId,
     });
 
     return NextResponse.json(updated, { status: 201 });

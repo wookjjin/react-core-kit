@@ -110,4 +110,48 @@ test.describe('Security Headers, SSR Billing, and Session RBAC', () => {
     await page.getByRole('button', { name: '데모 기본(관리자)으로 복구' }).click();
     await expect(page.getByText('기본 데모 세션(관리자)으로 복구했습니다.')).toBeVisible();
   });
+
+  test('records audit log entries on mutations and supports /demo Live SSE mode', async ({
+    page,
+    request,
+  }) => {
+    // Perform a reversible user role mutation and restore it cleanly
+    const patchRes = await request.patch('/api/users/usr_2/role', {
+      data: { role: 'admin' },
+    });
+    expect(patchRes.status()).toBe(200);
+    const patchRequestId = patchRes.headers()['x-request-id'];
+    expect(patchRequestId).toBeTruthy();
+
+    const restoreRes = await request.patch('/api/users/usr_2/role', {
+      data: { role: 'manager' },
+    });
+    expect(restoreRes.status()).toBe(200);
+
+    const auditRes = await request.get('/api/audit-logs?resource=users&limit=5');
+    expect(auditRes.status()).toBe(200);
+    const auditBody = (await auditRes.json()) as {
+      items: Array<{ resource: string; target: string; action: string; requestId: string | null }>;
+      storage: string;
+    };
+    expect(['memory', 'sqlite', 'postgres']).toContain(auditBody.storage);
+    expect(
+      auditBody.items.some(
+        (entry) =>
+          entry.resource === 'users' &&
+          entry.target === 'usr_2' &&
+          entry.requestId === patchRequestId,
+      ),
+    ).toBe(true);
+
+    // Switch /demo SSE panel to Live mode and verify stream connects cleanly
+    await page.goto('/demo');
+    const liveButton = page.getByRole('button', { name: '실시간 구독(Live)' });
+    await liveButton.click();
+    await expect(liveButton).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: '스트림 시작' }).click();
+    await expect(page.getByText('usr_2').first()).toBeVisible();
+    await page.getByRole('button', { name: '중단' }).click();
+  });
 });

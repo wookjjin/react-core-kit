@@ -1,70 +1,20 @@
+import { subscribeAuditEvents } from '@/app/api/_db/auditBus';
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from '@/app/api/_lib/observability';
+import { auditLogRepository } from '@/app/api/_lib/repositories';
+import type { AuditLogRecord } from '@/app/api/_mock/auditStore';
 
 export const dynamic = 'force-dynamic';
 
-interface DemoAuditStreamRecord {
-  id: number;
-  event: 'audit' | 'complete';
-  actor: string;
-  action: string;
-  target: string;
-  tone: 'info' | 'primary' | 'success';
-  timestamp: string;
-}
-
-const DEMO_AUDIT_STREAM: ReadonlyArray<DemoAuditStreamRecord> = [
-  {
-    id: 1,
-    event: 'audit',
-    actor: '김서연',
-    action: '역할 정책 검증 시작',
-    target: 'RBAC v2',
-    tone: 'info',
-    timestamp: '2026-12-14T15:00:01.000Z',
-  },
-  {
-    id: 2,
-    event: 'audit',
-    actor: '박지우',
-    action: '역할 변경: 일반 멤버 → 매니저',
-    target: 'usr_3',
-    tone: 'primary',
-    timestamp: '2026-12-14T15:00:02.000Z',
-  },
-  {
-    id: 3,
-    event: 'audit',
-    actor: '이도현',
-    action: '청구서 발행 알림 전송',
-    target: 'Enterprise · 월간',
-    tone: 'info',
-    timestamp: '2026-12-14T15:00:03.000Z',
-  },
-  {
-    id: 4,
-    event: 'audit',
-    actor: '시스템',
-    action: '보안 감사 스냅샷 동기화 완료',
-    target: '3/3 워크스페이스',
-    tone: 'success',
-    timestamp: '2026-12-14T15:00:04.000Z',
-  },
-  {
-    id: 5,
-    event: 'complete',
-    actor: 'Core Console',
-    action: '실시간 감사 스트림 배치 완료',
-    target: '총 5건 수신',
-    tone: 'success',
-    timestamp: '2026-12-14T15:00:05.000Z',
-  },
-];
-
-function parseIntervalMs(raw: string | null): number {
-  if (!raw) return 320;
+function parseBoundedInt(
+  raw: string | null,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  if (!raw) return fallback;
   const parsed = Number.parseInt(raw, 10);
-  if (!Number.isFinite(parsed)) return 320;
-  return Math.min(1000, Math.max(20, parsed));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
 }
 
 function parseLastEventId(raw: string | null): number {
@@ -73,17 +23,49 @@ function parseLastEventId(raw: string | null): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
+function formatSseFrame(record: AuditLogRecord, includeRetry: boolean): string {
+  const lines: string[] = [];
+  if (includeRetry) {
+    lines.push('retry: 1500');
+  }
+  lines.push(`id: ${record.id}`);
+  lines.push(`event: ${record.event}`);
+  lines.push(
+    `data: ${JSON.stringify({
+      id: record.id,
+      event: record.event,
+      actor: record.actor,
+      actorRole: record.actorRole,
+      resource: record.resource,
+      action: record.action,
+      target: record.target,
+      tone: record.tone,
+      requestId: record.requestId,
+      timestamp: record.timestamp,
+    })}`,
+  );
+  return `${lines.join('\n')}\n\n`;
+}
+
 export async function GET(request: Request) {
   const requestId = getOrCreateRequestId(request);
   const url = new URL(request.url);
-  const intervalMs = parseIntervalMs(url.searchParams.get('intervalMs'));
+  const mode = url.searchParams.get('mode') === 'live' ? 'live' : 'batch';
+  const intervalMs = parseBoundedInt(url.searchParams.get('intervalMs'), 320, 20, 1000);
+  const heartbeatMs = parseBoundedInt(url.searchParams.get('heartbeatMs'), 20_000, 1000, 60_000);
   const lastEventId = parseLastEventId(
     request.headers.get('last-event-id') ?? url.searchParams.get('lastEventId'),
   );
-  const pendingEvents = DEMO_AUDIT_STREAM.filter((item) => item.id > lastEventId);
+
+  const pendingEvents = await auditLogRepository.list({
+    afterId: lastEventId > 0 ? lastEventId : undefined,
+    order: 'asc',
+  });
 
   const encoder = new TextEncoder();
   let timerId: ReturnType<typeof setTimeout> | undefined;
+  let heartbeatId: ReturnType<typeof setInterval> | undefined;
+  let unsubscribe: (() => void) | undefined;
   let closed = false;
 
   const cleanup = () => {
@@ -92,25 +74,57 @@ export async function GET(request: Request) {
       clearTimeout(timerId);
       timerId = undefined;
     }
+    if (heartbeatId !== undefined) {
+      clearInterval(heartbeatId);
+      heartbeatId = undefined;
+    }
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = undefined;
+    }
   };
 
   request.signal.addEventListener('abort', cleanup, { once: true });
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      let index = 0;
+      let lastSentId = lastEventId;
 
-      const enqueueFrame = (item: DemoAuditStreamRecord, includeRetry: boolean) => {
-        if (closed) return;
-        const lines: string[] = [];
-        if (includeRetry) {
-          lines.push('retry: 1500');
+      const enqueueRecord = (item: AuditLogRecord, includeRetry: boolean) => {
+        if (closed || item.id <= lastSentId) return;
+        lastSentId = item.id;
+        try {
+          controller.enqueue(encoder.encode(formatSseFrame(item, includeRetry)));
+        } catch {
+          cleanup();
         }
-        lines.push(`id: ${item.id}`);
-        lines.push(`event: ${item.event}`);
-        lines.push(`data: ${JSON.stringify(item)}`);
-        controller.enqueue(encoder.encode(`${lines.join('\n')}\n\n`));
       };
+
+      if (mode === 'live') {
+        if (pendingEvents.length === 0) {
+          controller.enqueue(encoder.encode('retry: 1500\n: connected\n\n'));
+        } else {
+          pendingEvents.forEach((item, index) => {
+            enqueueRecord(item, index === 0);
+          });
+        }
+
+        unsubscribe = subscribeAuditEvents((record) => {
+          enqueueRecord(record, false);
+        });
+
+        heartbeatId = setInterval(() => {
+          if (closed) return;
+          try {
+            controller.enqueue(encoder.encode(': heartbeat\n\n'));
+          } catch {
+            cleanup();
+          }
+        }, heartbeatMs);
+        return;
+      }
+
+      let index = 0;
 
       const pushNext = () => {
         if (closed) return;
@@ -125,7 +139,7 @@ export async function GET(request: Request) {
         }
 
         const current = pendingEvents[index]!;
-        enqueueFrame(current, index === 0);
+        enqueueRecord(current, index === 0);
         index += 1;
 
         if (index >= pendingEvents.length) {

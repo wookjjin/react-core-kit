@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
 import { withApiObservability } from '@/app/api/_lib/observability';
-import { userRepository } from '@/app/api/_lib/repositories';
+import { auditLogRepository, userRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { updateUserStatusSchema } from '@/app/api/_lib/schemas';
 
 export const PATCH = withApiObservability<{ params: Promise<{ id: string }> }>(
   { route: '/api/users/[id]/status', mutating: true },
-  async (request, context) => {
+  async (request, context, { requestId }) => {
     const auth = requireRole(request, ['admin', 'manager']);
     if (!auth.ok) {
       return auth.response;
@@ -29,6 +29,16 @@ export const PATCH = withApiObservability<{ params: Promise<{ id: string }> }>(
         { status: 404 },
       );
     }
+
+    await auditLogRepository.append({
+      actor: auth.session.name,
+      actorRole: auth.session.role,
+      resource: 'users',
+      action: `상태 변경 → ${updated.status}`,
+      target: updated.id,
+      tone: updated.status === 'suspended' ? 'warning' : 'success',
+      requestId,
+    });
 
     return NextResponse.json(updated);
   },
