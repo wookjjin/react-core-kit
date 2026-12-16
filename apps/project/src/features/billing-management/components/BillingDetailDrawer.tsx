@@ -49,10 +49,11 @@ export function BillingOwnerButton({ name, onClick }: BillingOwnerButtonProps) {
 interface PlanEditorProps {
   account: BillingAccount;
   updating: boolean;
+  readOnly?: boolean;
   onApply: (nextPlan: BillingPlan) => Promise<void>;
 }
 
-function PlanEditor({ account, updating, onApply }: PlanEditorProps) {
+function PlanEditor({ account, updating, readOnly = false, onApply }: PlanEditorProps) {
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>(account.plan);
 
   return (
@@ -62,7 +63,7 @@ function PlanEditor({ account, updating, onApply }: PlanEditorProps) {
           <Select<BillingPlan>
             options={PLAN_OPTIONS}
             value={selectedPlan}
-            disabled={updating}
+            disabled={updating || readOnly}
             ariaLabel={`${account.ownerDisplayName} 구독 요금제`}
             onValueChange={(next) => setSelectedPlan(next as BillingPlan)}
           />
@@ -71,7 +72,7 @@ function PlanEditor({ account, updating, onApply }: PlanEditorProps) {
       <Button
         variant="primary"
         loading={updating}
-        disabled={selectedPlan === account.plan}
+        disabled={readOnly || selectedPlan === account.plan}
         onClick={() => {
           void onApply(selectedPlan);
         }}
@@ -87,6 +88,7 @@ export interface BillingDetailDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   updating: boolean;
+  readOnly?: boolean;
   onChangePlan: (accountId: string, nextPlan: BillingPlan) => Promise<void>;
 }
 
@@ -96,6 +98,7 @@ export function BillingDetailDrawer({
   open,
   onOpenChange,
   updating,
+  readOnly = false,
   onChangePlan,
 }: BillingDetailDrawerProps) {
   const statusMeta = account ? STATUS_META[account.paymentStatus] : null;
@@ -148,6 +151,7 @@ export function BillingDetailDrawer({
               key={`${account.accountId}-${account.plan}`}
               account={account}
               updating={updating}
+              readOnly={readOnly}
               onApply={(nextPlan) => onChangePlan(account.accountId, nextPlan)}
             />
           </div>

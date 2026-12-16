@@ -4,13 +4,14 @@ import type { ReactNode } from 'react';
 import '@repo/core/tokens.css';
 import '@repo/core/styles.css';
 import '@/shared/styles/theme.css';
+import { resolveSessionFromCookieValue, SESSION_COOKIE_NAME } from '@/app/api/_lib/auth';
 import {
   parseThemeConfigFromCookies,
   THEME_COOKIE_KEY,
   THEME_PREFS_COOKIE_KEY,
   THEME_RESOLVED_COOKIE_KEY,
 } from '@/shared/lib';
-import { AppNav, AppToaster } from '@/shared/ui';
+import { AppNav, AppToaster, ConsoleSessionProvider } from '@/shared/ui';
 import styles from './layout.module.css';
 
 export const metadata: Metadata = {
@@ -25,6 +26,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     cookieStore.get(THEME_PREFS_COOKIE_KEY)?.value,
     cookieStore.get(THEME_RESOLVED_COOKIE_KEY)?.value,
   );
+  const initialSession = resolveSessionFromCookieValue(
+    cookieStore.get(SESSION_COOKIE_NAME)?.value,
+  );
 
   return (
     <html
@@ -38,15 +42,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <body>
         <AppToaster>
-          <a href="#main-content" className={styles.skipLink}>
-            본문으로 건너뛰기
-          </a>
-          <header className={styles.header}>
-            <AppNav initialTheme={resolvedTheme} initialThemeConfig={config} />
-          </header>
-          <main id="main-content" tabIndex={-1} className={styles.main}>
-            {children}
-          </main>
+          <ConsoleSessionProvider initialSession={initialSession}>
+            <a href="#main-content" className={styles.skipLink}>
+              본문으로 건너뛰기
+            </a>
+            <header className={styles.header}>
+              <AppNav initialTheme={resolvedTheme} initialThemeConfig={config} />
+            </header>
+            <main id="main-content" tabIndex={-1} className={styles.main}>
+              {children}
+            </main>
+          </ConsoleSessionProvider>
         </AppToaster>
       </body>
     </html>

@@ -36,6 +36,7 @@ export function createProjectEslintConfig({ rootPath, tsconfigPath }) {
         },
         'boundaries/elements': [
           { type: 'app-route', pattern: 'src/app' },
+          { type: 'app-proxy', pattern: 'src/proxy.ts', mode: 'file' },
           { type: 'shared-request', pattern: 'src/shared/request' },
           { type: 'shared-ui', pattern: 'src/shared/ui' },
           { type: 'shared-lib', pattern: 'src/shared/lib' },

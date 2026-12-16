@@ -1,0 +1,245 @@
+.triggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-sm);
+  background-color: var(--core-canvas);
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.triggerBtn:hover:not(:disabled) {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text-strong);
+}
+
+.triggerBtn[data-state='open'],
+.triggerBtn[data-signed] {
+  border-color: var(--core-primary);
+}
+
+.triggerBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.triggerBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: 2px;
+}
+
+.triggerLabel {
+  line-height: 1.2;
+}
+
+.icon {
+  color: var(--core-icon);
+  flex: none;
+}
+
+.chevron {
+  color: var(--core-icon-muted);
+  flex: none;
+}
+
+.popover {
+  z-index: 70;
+  width: 276px;
+  padding: 0;
+  border: 1px solid var(--core-border);
+  border-radius: var(--core-radius-lg);
+  background-color: var(--core-raised);
+  color: var(--core-text);
+  box-shadow: var(--core-shadow-float);
+  font-family: var(--core-font-sans);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--core-border-subtle);
+  background-color: var(--core-chrome);
+}
+
+.headerMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.headerName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--core-text-strong);
+}
+
+.headerRole {
+  font-size: 12px;
+  color: var(--core-text-muted);
+}
+
+.roleList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+
+.roleBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--core-radius-md);
+  background: transparent;
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.roleBtn:hover:not(:disabled) {
+  background-color: var(--core-surface-hover);
+}
+
+.roleBtn[data-selected] {
+  background-color: var(--core-primary-soft);
+  color: var(--core-info-text);
+}
+
+.roleBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.roleBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: -2px;
+}
+
+.roleBtnTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.roleBtnIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.roleIcon {
+  color: var(--core-icon);
+  flex: none;
+}
+
+.roleTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--core-text-strong);
+}
+
+.roleDemoName {
+  font-size: 12px;
+  color: var(--core-text-muted);
+}
+
+.roleDesc {
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--core-text-muted);
+}
+
+.checkIcon {
+  color: var(--core-info-text);
+  flex: none;
+}
+
+.roleBtn[data-selected] .roleIcon,
+.roleBtn[data-selected] .roleTitle,
+.roleBtn[data-selected] .roleDemoName,
+.roleBtn[data-selected] .roleDesc {
+  color: var(--core-info-text);
+}
+
+.footer {
+  padding: 6px;
+  border-top: 1px solid var(--core-border-subtle);
+}
+
+.resetBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--core-radius-sm);
+  background: transparent;
+  color: var(--core-text);
+  font-family: var(--core-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.resetBtn:hover:not(:disabled) {
+  background-color: var(--core-surface-hover);
+  color: var(--core-text-strong);
+}
+
+.resetBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.resetBtn:focus-visible {
+  outline: 2px solid var(--core-primary);
+  outline-offset: -2px;
+}
+
+@media (max-width: 480px) {
+  .triggerBtn {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .triggerLabel,
+  .chevron {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triggerBtn,
+  .roleBtn,
+  .resetBtn {
+    transition: none;
+  }
+}

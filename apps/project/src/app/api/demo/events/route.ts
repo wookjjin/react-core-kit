@@ -1,3 +1,5 @@
+import { getOrCreateRequestId, REQUEST_ID_HEADER } from '@/app/api/_lib/observability';
+
 export const dynamic = 'force-dynamic';
 
 interface DemoAuditStreamRecord {
@@ -72,6 +74,7 @@ function parseLastEventId(raw: string | null): number {
 }
 
 export async function GET(request: Request) {
+  const requestId = getOrCreateRequestId(request);
   const url = new URL(request.url);
   const intervalMs = parseIntervalMs(url.searchParams.get('intervalMs'));
   const lastEventId = parseLastEventId(
@@ -159,6 +162,7 @@ export async function GET(request: Request) {
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
+      [REQUEST_ID_HEADER]: requestId,
     },
   });
 }

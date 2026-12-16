@@ -21,6 +21,7 @@ export async function getServerRequest(): Promise<HttpClient> {
 
   const accessToken = cookieStore.get('access_token')?.value;
   const cookieHeader = cookieStore.toString();
+  const requestId = headerStore.get('x-request-id')?.trim();
 
   const defaultHeaders: Record<string, string> = {};
   if (accessToken) {
@@ -28,6 +29,9 @@ export async function getServerRequest(): Promise<HttpClient> {
   }
   if (cookieHeader) {
     defaultHeaders.Cookie = cookieHeader;
+  }
+  if (requestId) {
+    defaultHeaders['x-request-id'] = requestId;
   }
 
   return new HttpClient({

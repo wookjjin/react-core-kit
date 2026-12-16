@@ -1,36 +1,37 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
+import { withApiObservability } from '@/app/api/_lib/observability';
 import { userRepository } from '@/app/api/_lib/repositories';
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
-  const auth = requireRole(request, ['admin', 'manager']);
-  if (!auth.ok) {
-    return auth.response;
-  }
+export const POST = withApiObservability<{ params: Promise<{ id: string }> }>(
+  { route: '/api/users/[id]/resend-invite', mutating: true },
+  async (request, context) => {
+    const auth = requireRole(request, ['admin', 'manager']);
+    if (!auth.ok) {
+      return auth.response;
+    }
 
-  const { id } = await context.params;
-  const user = await userRepository.findById(id);
+    const { id } = await context.params;
+    const user = await userRepository.findById(id);
 
-  if (!user) {
-    return NextResponse.json(
-      { code: 'USER_NOT_FOUND', message: '사용자를 찾을 수 없습니다.' },
-      { status: 404 },
-    );
-  }
+    if (!user) {
+      return NextResponse.json(
+        { code: 'USER_NOT_FOUND', message: '사용자를 찾을 수 없습니다.' },
+        { status: 404 },
+      );
+    }
 
-  if (user.status !== 'invited') {
-    return NextResponse.json(
-      { code: 'NOT_INVITED', message: '초대 대기 중인 멤버에게만 메일을 재전송할 수 있습니다.' },
-      { status: 400 },
-    );
-  }
+    if (user.status !== 'invited') {
+      return NextResponse.json(
+        { code: 'NOT_INVITED', message: '초대 대기 중인 멤버에게만 메일을 재전송할 수 있습니다.' },
+        { status: 400 },
+      );
+    }
 
-  return NextResponse.json({
-    id: user.id,
-    email: user.email,
-    resentAt: new Date().toISOString(),
-  });
-}
+    return NextResponse.json({
+      id: user.id,
+      email: user.email,
+      resentAt: new Date().toISOString(),
+    });
+  },
+);

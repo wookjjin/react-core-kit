@@ -1,34 +1,35 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
+import { withApiObservability } from '@/app/api/_lib/observability';
 import { userRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { updateUserRoleSchema } from '@/app/api/_lib/schemas';
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
-  const auth = requireRole(request, ['admin', 'manager']);
-  if (!auth.ok) {
-    return auth.response;
-  }
+export const PATCH = withApiObservability<{ params: Promise<{ id: string }> }>(
+  { route: '/api/users/[id]/role', mutating: true },
+  async (request, context) => {
+    const auth = requireRole(request, ['admin', 'manager']);
+    if (!auth.ok) {
+      return auth.response;
+    }
 
-  const { id } = await context.params;
-  const parsed = await parseValidatedBody(request, updateUserRoleSchema, (issue) => ({
-    code: 'INVALID_ROLE',
-    message: issue.message,
-  }));
-  if (!parsed.ok) {
-    return parsed.response;
-  }
+    const { id } = await context.params;
+    const parsed = await parseValidatedBody(request, updateUserRoleSchema, (issue) => ({
+      code: 'INVALID_ROLE',
+      message: issue.message,
+    }));
+    if (!parsed.ok) {
+      return parsed.response;
+    }
 
-  const updated = await userRepository.updateRole(id, parsed.data.role);
-  if (!updated) {
-    return NextResponse.json(
-      { code: 'USER_NOT_FOUND', message: '사용자를 찾을 수 없습니다.' },
-      { status: 404 },
-    );
-  }
+    const updated = await userRepository.updateRole(id, parsed.data.role);
+    if (!updated) {
+      return NextResponse.json(
+        { code: 'USER_NOT_FOUND', message: '사용자를 찾을 수 없습니다.' },
+        { status: 404 },
+      );
+    }
 
-  return NextResponse.json(updated);
-}
+    return NextResponse.json(updated);
+  },
+);
