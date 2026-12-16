@@ -17,8 +17,10 @@
   "dependencies": {
     "@repo/core": "workspace:*",
     "@repo/headless": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.92.0",
     "next": "^16.5.1",
+    "postgres": "^4.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "server-only": "^0.0.1",

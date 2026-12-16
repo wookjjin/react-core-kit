@@ -7,7 +7,7 @@ export interface MockUserRecord {
   joined_at: string;
 }
 
-const INITIAL_USERS: MockUserRecord[] = [
+export const INITIAL_MOCK_USERS: ReadonlyArray<MockUserRecord> = [
   {
     id: 'usr_1',
     name: '김서연',
@@ -48,8 +48,8 @@ const globalStoreHost = globalThis as typeof globalThis & {
 function getStore(): MockUsersStoreState {
   if (!globalStoreHost[STORE_KEY]) {
     globalStoreHost[STORE_KEY] = {
-      users: INITIAL_USERS.map((user) => ({ ...user })),
-      nextId: INITIAL_USERS.length + 1,
+      users: INITIAL_MOCK_USERS.map((user) => ({ ...user })),
+      nextId: INITIAL_MOCK_USERS.length + 1,
     };
   }
   return globalStoreHost[STORE_KEY];

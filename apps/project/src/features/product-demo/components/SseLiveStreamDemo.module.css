@@ -59,6 +59,20 @@
   min-width: 0;
 }
 
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .metaCounter {
   font-size: 12px;
   line-height: 1.4;
@@ -165,6 +179,10 @@
   .toolbar {
     align-items: flex-start;
     width: 100%;
+  }
+
+  .metaRow {
+    justify-content: flex-start;
   }
 
   .body {

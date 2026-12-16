@@ -51,6 +51,7 @@ export default function createNextConfig(phase: string): NextConfig {
     distDir: isDev ? '.next-dev' : '.next',
     output: 'standalone',
     poweredByHeader: false,
+    serverExternalPackages: ['drizzle-orm', 'postgres'],
     outputFileTracingRoot: workspaceRoot,
     turbopack: {
       root: workspaceRoot,

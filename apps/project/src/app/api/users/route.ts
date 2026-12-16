@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
 import { withApiObservability } from '@/app/api/_lib/observability';
-import { userRepository } from '@/app/api/_lib/repositories';
+import { auditLogRepository, userRepository } from '@/app/api/_lib/repositories';
 import { parseValidatedBody } from '@/app/api/_lib/request';
 import { createUserSchema } from '@/app/api/_lib/schemas';
 
@@ -11,7 +11,7 @@ export const GET = withApiObservability({ route: '/api/users' }, async () =>
 
 export const POST = withApiObservability(
   { route: '/api/users', mutating: true },
-  async (request) => {
+  async (request, _context, { requestId }) => {
     const auth = requireRole(request, ['admin', 'manager']);
     if (!auth.ok) {
       return auth.response;
@@ -40,6 +40,15 @@ export const POST = withApiObservability(
     }
 
     const created = await userRepository.create({ name, email, role });
+    await auditLogRepository.append({
+      actor: auth.session.name,
+      actorRole: auth.session.role,
+      resource: 'users',
+      action: `신규 멤버 초대 (${created.role})`,
+      target: created.email,
+      tone: 'success',
+      requestId,
+    });
     return NextResponse.json(created, { status: 201 });
   },
 );

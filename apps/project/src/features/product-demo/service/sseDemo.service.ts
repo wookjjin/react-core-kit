@@ -4,6 +4,7 @@ import type {
   DemoAuditEvent,
   DemoAuditEventDto,
   DemoAuditTone,
+  SseDemoMode,
 } from '@/features/product-demo/model/sseDemo.types';
 
 function normalizeTone(rawTone: string): DemoAuditTone {
@@ -60,6 +61,7 @@ export function extractSseErrorMessage(error: unknown): string {
 export interface SubscribeAuditStreamParams {
   lastEventId?: string;
   intervalMs?: number;
+  mode?: SseDemoMode;
   onOpen?: () => void;
   onEvent: (event: DemoAuditEvent) => void;
   onError?: (message: string) => void;
@@ -74,6 +76,7 @@ export function createSseDemoService(http: SseClientInterface) {
     subscribeAuditStream({
       lastEventId,
       intervalMs,
+      mode,
       onOpen,
       onEvent,
       onError,
@@ -82,6 +85,7 @@ export function createSseDemoService(http: SseClientInterface) {
       return api.subscribeEvents({
         lastEventId,
         intervalMs,
+        mode,
         onOpen,
         onEvent: (rawEvent) => {
           onEvent(toDemoAuditEvent(rawEvent));

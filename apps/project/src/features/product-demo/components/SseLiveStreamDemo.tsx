@@ -16,7 +16,8 @@ const STATUS_BADGE_MAP: Record<SseDemoStatus, { label: string; variant: BadgeVar
 
 /** Live SSE audit stream section powered by @repo/headless/http subscribeSse(). */
 export function SseLiveStreamDemo() {
-  const { status, events, lastEventId, error, start, resume, stop, reset } = useSseDemo();
+  const { mode, setMode, status, events, lastEventId, error, start, resume, stop, reset } =
+    useSseDemo();
   const statusMeta = STATUS_BADGE_MAP[status];
   const isActive = status === 'connecting' || status === 'streaming';
   const canResume = !isActive && Boolean(lastEventId) && status !== 'completed';
@@ -32,16 +33,45 @@ export function SseLiveStreamDemo() {
             <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
           </div>
           <p className={styles.description}>
-            <code>@repo/headless/http</code>의 Fetch <code>ReadableStream</code> 기반 SSE 클라이언트와{' '}
-            <code>Last-Event-ID</code> 이어받기를 직접 실행해 보세요.
+            {mode === 'live' ? (
+              <>
+                <code>실시간 구독(Live)</code> 모드입니다. <code>/users</code> ·{' '}
+                <code>/billing</code> · <code>/settings</code> 변경 이벤트가 즉시 푸시됩니다.
+              </>
+            ) : (
+              <>
+                <code>@repo/headless/http</code>의 Fetch <code>ReadableStream</code> 기반 SSE
+                클라이언트와 <code>Last-Event-ID</code> 이어받기를 직접 실행해 보세요.
+              </>
+            )}
           </p>
         </div>
 
         <div className={styles.toolbar}>
-          <span className={styles.metaCounter}>
-            Last-Event-ID: <strong>{lastEventId ?? '-'}</strong> · 수신{' '}
-            <strong>{events.length}</strong>건
-          </span>
+          <div className={styles.metaRow}>
+            <div className={styles.modeGroup} role="group" aria-label="스트림 모드 선택">
+              <Button
+                variant={mode === 'batch' ? 'primary' : 'secondary'}
+                size="sm"
+                aria-pressed={mode === 'batch'}
+                onClick={() => setMode('batch')}
+              >
+                배치 재생
+              </Button>
+              <Button
+                variant={mode === 'live' ? 'primary' : 'secondary'}
+                size="sm"
+                aria-pressed={mode === 'live'}
+                onClick={() => setMode('live')}
+              >
+                실시간 구독(Live)
+              </Button>
+            </div>
+            <span className={styles.metaCounter}>
+              Last-Event-ID: <strong>{lastEventId ?? '-'}</strong> · 수신{' '}
+              <strong>{events.length}</strong>건
+            </span>
+          </div>
           <div className={styles.actions}>
             <Button
               variant="primary"

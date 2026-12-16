@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/app/api/_lib/auth';
 import { withApiObservability } from '@/app/api/_lib/observability';
-import { userRepository } from '@/app/api/_lib/repositories';
+import { auditLogRepository, userRepository } from '@/app/api/_lib/repositories';
 
 export const POST = withApiObservability<{ params: Promise<{ id: string }> }>(
   { route: '/api/users/[id]/resend-invite', mutating: true },
-  async (request, context) => {
+  async (request, context, { requestId }) => {
     const auth = requireRole(request, ['admin', 'manager']);
     if (!auth.ok) {
       return auth.response;
@@ -27,6 +27,16 @@ export const POST = withApiObservability<{ params: Promise<{ id: string }> }>(
         { status: 400 },
       );
     }
+
+    await auditLogRepository.append({
+      actor: auth.session.name,
+      actorRole: auth.session.role,
+      resource: 'users',
+      action: '초대 메일 재전송',
+      target: user.email,
+      tone: 'info',
+      requestId,
+    });
 
     return NextResponse.json({
       id: user.id,
