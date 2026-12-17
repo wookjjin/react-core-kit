@@ -170,6 +170,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:storybook": "vitest run src/test/storybook-interactions.test.tsx",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

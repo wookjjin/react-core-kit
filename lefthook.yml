@@ -1,0 +1,18 @@
+pre-commit:
+  parallel: true
+  commands:
+    check-tokens:
+      glob: "{DESIGN.md,**/*.css,**/*.tsx}"
+      run: pnpm check:tokens
+    lint-headless:
+      root: packages/headless/
+      glob: "*.{ts,tsx}"
+      run: pnpm --filter @repo/headless exec eslint {staged_files}
+    lint-core:
+      root: packages/core/
+      glob: "*.{ts,tsx}"
+      run: pnpm --filter @repo/core exec eslint {staged_files}
+    lint-project:
+      root: apps/project/
+      glob: "*.{ts,tsx}"
+      run: pnpm --filter @repo/project exec eslint {staged_files}

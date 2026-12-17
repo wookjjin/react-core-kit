@@ -11,8 +11,12 @@
     "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:visual": "PLAYWRIGHT_VISUAL=1 playwright test --project=visual-chromium",
+    "test:visual:update": "PLAYWRIGHT_VISUAL=1 playwright test --project=visual-chromium --update-snapshots",
+    "test:e2e:cross-browser": "PLAYWRIGHT_CROSS_BROWSER=1 playwright test --project=desktop-webkit --project=desktop-firefox"
   },
   "dependencies": {
     "@repo/core": "workspace:*",
