@@ -226,8 +226,8 @@ flowchart LR
 
   subgraph ParallelChecks["병렬 검증 게이트 (ci.yml)"]
     direction TB
-    C1["check-static: Dockerfile 동기화 · audit · check:tokens · typecheck · lint · test · test:storybook · dev CLI"]
-    C2["build-and-e2e: build (tsdown + publint + Next standalone) · check:bundle · Playwright E2E & axe WCAG AA"]
+    C1["check-static: Dockerfile 동기화 · audit · check:tokens · typecheck · lint · test:coverage · test:storybook · CLI 스캐폴더"]
+    C2["build-and-e2e: build · check:bundle · check:packages (attw) · Playwright E2E (테마 시각 계약 · axe WCAG AA)"]
     C3["storybook-build: @repo/headless build · build-storybook · Pages artifact"]
   end
 
@@ -235,13 +235,16 @@ flowchart LR
   J2 --> Verify
   J3 --> Verify
   Verify -->|"main push / dispatch 성공 시 병렬 배포"| Pages["Job 3: deploy-storybook (GitHub Pages)"]
-  Verify -->|"main push / dispatch 성공 시 병렬 배포"| GHCR["Job 4: publish-docker (Dockerfile 4-stage -> GHCR)"]
+  Verify -->|"main push / dispatch 성공 시 병렬 배포"| GHCR["Job 4: publish-docker (Trivy + GHCR + SLSA Attest)"]
+  Verify -->|"main push / 주간 스케줄 / dispatch"| XBrowser["Job 5: cross-browser-e2e (WebKit · Firefox)"]
   Trigger -->|"Root Directory: apps/project (apps/project/vercel.json)"| Vercel["Vercel Production / PR Preview"]
 ```
 
 - **컨테이너 런타임 ([Dockerfile](./Dockerfile) · [compose.yaml](./compose.yaml))**: `base` → `deps` → `builder` (`pnpm --filter @repo/project... build`) → `runner` (비루트 `nextjs:nodejs` UID 1001, SQLite 볼륨 `/app/data`, `HEALTHCHECK` `/api/health`)의 4단계 멀티 스테이지 빌드 + `compose.yaml` (`core_console_data` 영속 볼륨 및 `--profile postgres` 지원).
 - **CI 공급망 보안 ([ci.yml](./.github/workflows/ci.yml))**: `publish-docker` 잡에서 이미지를 먼저 로컬 빌드한 뒤 `aquasecurity/trivy-action@v0.36.0`으로 취약점 스캔(GitHub Security SARIF 업로드 + 수정 가능한 `CRITICAL` 취약점 시 푸시 차단)하고, GHCR 푸시 후 `actions/attest-build-provenance@v4`로 불변 `digest` 대상 SLSA 빌드 출처 증명을 첨부.
-- **토큰 SSOT · 번들 예산 · 로컬 디자인 게이트**: [check-design-tokens.mjs](./scripts/check-design-tokens.mjs)(`DESIGN.md` ↔ `tokens.css` 1:1 정합성·hex 리터럴 금지), [check-bundle-size.mjs](./scripts/check-bundle-size.mjs)(CSS/MJS raw·gzip 예산 검사), `pnpm design:detect`로 디자인·번들 회귀를 차단.
+- **토큰 SSOT · 번들 예산 · 패키지 계약 · 로컬 디자인 게이트**: [check-design-tokens.mjs](./scripts/check-design-tokens.mjs)(`DESIGN.md` ↔ `tokens.css` 1:1 정합성·hex 리터럴 금지), [check-bundle-size.mjs](./scripts/check-bundle-size.mjs)(CSS/MJS raw·gzip 예산 검사), [check-package-exports.mjs](./scripts/check-package-exports.mjs)(`@arethetypeswrong/cli` ESM/DTS 해석 및 타르볼 위생 검사), `pnpm design:detect`로 회귀를 차단.
+- **시각 회귀 · 크로스 브라우저 E2E & 커버리지 임계치**: [theme-visual-contract.spec.ts](./apps/project/e2e/theme-visual-contract.spec.ts)(라이트/다크·프리셋 토큰/오버플로 불변식) 및 [visual.spec.ts](./apps/project/e2e/visual.spec.ts)(`toHaveScreenshot()`), 주간/`main` [ci.yml](./.github/workflows/ci.yml) `cross-browser-e2e`(WebKit/Firefox), 3개 워크스페이스 Vitest V8 커버리지 임계치(`pnpm test:coverage`) 적용.
+- **규약 스캐폴더 & 로컬 Git 훅**: [generate.mjs](./scripts/generate.mjs)(`pnpm gen:feature` · `pnpm gen:component`)가 Vertical Slice·`exports`·CSS 토큰 규약을 준수해 보일러플레이트를 생성하고, [lefthook.yml](./lefthook.yml) `pre-commit`이 커밋 전 `check:tokens`·변경 패키지 ESLint를 실행.
 - **자동 접근성(WCAG 2.1 AA) 감사**: [accessibility.spec.ts](./apps/project/e2e/accessibility.spec.ts)가 `@axe-core/playwright`로 `/users`, `/billing`, `/settings`, `/demo`의 라이트·다크 테마 위반 0건을 검증.
 - **의존성 자동 관리 ([dependabot.yml](./.github/dependabot.yml))**: `github-actions` 및 `npm` 패키지 주간 업데이트 PR 생성.
 

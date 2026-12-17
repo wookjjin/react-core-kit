@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -81,14 +83,20 @@ jobs:
       - name: Lint and architecture boundaries
         run: pnpm lint
 
-      - name: Unit and component tests
-        run: pnpm test
+      - name: Unit, component tests, and coverage thresholds
+        run: pnpm test:coverage
 
       - name: Storybook interaction tests (Portable Stories)
         run: pnpm test:storybook
 
-      - name: Dev launcher CLI smoke check
-        run: node --check scripts/dev.mjs && pnpm dev -- all --dry-run
+      - name: Dev launcher and Scaffolder CLI checks
+        run: |
+          node --check scripts/dev.mjs
+          pnpm dev -- all --dry-run
+          node --check scripts/generate.mjs
+          node --test scripts/generate.test.mjs
+          pnpm gen:feature sample-audit --dry-run
+          pnpm gen:component sample-chip --dry-run
 
   build-and-e2e:
     name: Build, Bundle Budget, and Playwright E2E
@@ -125,6 +133,9 @@ jobs:
 
       - name: Check bundle size budgets
         run: pnpm check:bundle
+
+      - name: Check package exports (attw) and tarball hygiene
+        run: pnpm check:packages
 
       - name: Cache Playwright browsers
         id: playwright-cache
@@ -345,3 +356,52 @@ jobs:
           subject-name: ghcr.io/${{ github.repository }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+
+  cross-browser-e2e:
+    name: Cross-Browser E2E (WebKit and Firefox)
+    needs: verify
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Restore Turborepo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-xbrowser-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-xbrowser-
+            ${{ runner.os }}-turbo-build-
+            ${{ runner.os }}-turbo-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @repo/project standalone server
+        run: pnpm --filter @repo/project... build
+
+      - name: Install Playwright WebKit and Firefox
+        run: pnpm --filter @repo/project exec playwright install --with-deps webkit firefox
+
+      - name: Run cross-browser E2E matrix
+        run: pnpm test:e2e:cross-browser
+
+      - name: Upload cross-browser report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cross-browser-report
+          path: apps/project/playwright-report/
+          retention-days: 7
